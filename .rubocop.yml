@@ -6,6 +6,8 @@ inherit_mode:
 AllCops:
   TargetRubyVersion: 3.3
   NewCops: enable
+  # Minitest appears only in fixture projects.
+  SuggestExtensions: false
   Include:
     - '**/*.yml'
     - '.github/**/*.yml'
@@ -65,3 +67,47 @@ Naming/FileName:
   Exclude:
     - '.github/FUNDING.yml'
     - '.github/workflows/danger-comment.yml'
+
+# Diff parsing, CLI output, and configuration checks read better as one method each than split into helpers.
+Metrics/AbcSize:
+  Max: 32
+
+Metrics/ClassLength:
+  Max: 160
+
+Metrics/CyclomaticComplexity:
+  Max: 10
+
+Metrics/MethodLength:
+  Max: 20
+
+Metrics/PerceivedComplexity:
+  Max: 10
+
+# Many specs pay for a subprocess or a Git repository, so one example checks every outcome of that run.
+RSpec/MultipleExpectations:
+  Enabled: false
+
+RSpec/ExampleLength:
+  Max: 20
+  CountAsOne:
+    - array
+    - hash
+    - heredoc
+
+RSpec/MultipleMemoizedHelpers:
+  Max: 6
+
+# Integration specs describe a framework, not a class.
+RSpec/DescribeClass:
+  Exclude:
+    - 'spec/integration/**/*'
+
+# Fixture projects are test subjects: their files are named for what they test, and repeat a description on purpose.
+RSpec/SpecFilePathFormat:
+  Exclude:
+    - 'spec/fixtures/**/*'
+
+RSpec/RepeatedDescription:
+  Exclude:
+    - 'spec/fixtures/**/*'

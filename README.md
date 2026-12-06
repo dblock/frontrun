@@ -6,7 +6,7 @@ Run the tests most likely to fail first, based on the code you changed and the t
 
 ## Installation
 
-Frontrun requires Ruby 3.3 or newer. It has not been published yet.
+Frontrun requires Ruby 3.3 or newer, and Git. It has not been published yet.
 
 ```ruby
 group :test do
@@ -16,7 +16,75 @@ end
 
 ## Usage
 
-Usage is not implemented yet. See [DESIGN.md](DESIGN.md) for the planned behavior.
+Require Frontrun after SimpleCov, if you use it, and before the code under test.
+
+For RSpec, in `spec/spec_helper.rb`:
+
+```ruby
+require 'frontrun/rspec'
+```
+
+For Minitest, in `test/test_helper.rb`:
+
+```ruby
+require 'minitest/autorun'
+require 'frontrun/minitest'
+```
+
+Run your tests as usual. Each full passing run on a clean working tree records which lines each test runs into `tmp/frontrun/`. Every run records which tests failed. The next run puts tests in five tiers and runs them in this order:
+
+1. Tests that cover a changed line and failed recently.
+2. Tests in a new or changed test file.
+3. Tests that cover a changed line.
+4. Tests that failed recently.
+5. Everything else.
+
+Changes are everything since the last full passing run: later commits, uncommitted edits, and new files. Within a tier, shorter tests run first, and the random seed breaks ties. Without data, the order is the framework's own.
+
+Keep `tmp/frontrun/` between CI runs, for example with [actions/cache](https://github.com/actions/cache), so that each build starts from the last passing one.
+
+```yaml
+- uses: actions/cache@v6
+  with:
+    path: tmp/frontrun
+    key: frontrun-${{ github.sha }}
+    restore-keys: frontrun-
+```
+
+To list tests for another runner, run `frontrun list`. It prints test files in order, or single tests with `--format tests`. With `--only likely` it prints tiers 1 to 3, and tier 4 too with `--include-failed`. `--explain` prints each test's tier and reason to standard error.
+
+```console
+$ bundle exec frontrun list --only likely --format tests --explain
+spec/calculator_spec.rb[1:2:1]
+3  spec/calculator_spec.rb[1:2:1]  covers a changed line
+```
+
+When Frontrun cannot connect a change to tests, such as a new file or a change to `Gemfile.lock`, `--only likely` prints every test and says why. `frontrun status` describes the data and the changes.
+
+## Configuration
+
+Settings go in `.frontrun.yml`, or a file that `FRONTRUN_CONFIG` names.
+
+```yaml
+dir: tmp/frontrun          # where the data lives
+record: true               # record coverage on full passing runs
+failed_runs: 1             # a test failed recently if it failed in this many last runs
+ignore: ['**/*.md', 'docs/**/*']
+full_run: ['Gemfile', 'Gemfile.lock', '*.gemspec', '.frontrun.yml', '.rspec']
+framework: rspec           # rspec or minitest, detected from spec/ or test/
+test_files: ['spec/**/*_spec.rb']
+```
+
+Changes to `ignore` paths are ignored, and changes to `full_run` paths make `--only likely` list every test.
+
+| Variable               | Effect                             |
+| ---                    | ---                                |
+| `FRONTRUN=0`           | Turns Frontrun off.                |
+| `FRONTRUN_RECORD=0`    | Records failures but not coverage. |
+| `FRONTRUN_DIR`         | Overrides `dir`.                   |
+| `FRONTRUN_FAILED_RUNS` | Overrides `failed_runs`.           |
+
+Under [parallel_tests](https://github.com/grosser/parallel_tests), detected by `TEST_ENV_NUMBER`, each process orders its own tests and writes nothing.
 
 ## Contributing
 

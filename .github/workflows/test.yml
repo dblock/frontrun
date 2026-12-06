@@ -14,14 +14,17 @@ concurrency:
 
 jobs:
   test:
-    name: Test (Ruby ${{ matrix.entry.ruby }})
+    name: Test (Ruby ${{ matrix.entry.ruby }}, Minitest ${{ matrix.entry.minitest }})
     runs-on: ubuntu-latest
+    env:
+      MINITEST_VERSION: '~> ${{ matrix.entry.minitest }}.0'
     strategy:
       fail-fast: false
       matrix:
         entry:
-          - { ruby: '3.3' }
-          - { ruby: '4.0' }
+          - { ruby: '3.3', minitest: '5' }
+          - { ruby: '3.3', minitest: '6' }
+          - { ruby: '4.0', minitest: '6' }
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:

@@ -4,7 +4,7 @@ require 'bundler/setup'
 require_relative 'coverage_setup'
 
 SimpleCov.start do
-  add_filter '/spec/'
+  skip '/spec/'
   enable_coverage :branch
 end
 
@@ -17,3 +17,5 @@ RSpec.configure do |config|
   config.order = :random
   Kernel.srand config.seed
 end
+
+Dir[File.join(__dir__, 'support/{fixture_project,git_repo}.rb')].each { |file| require file }

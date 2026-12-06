@@ -27,11 +27,11 @@ Keep each paragraph on one source line. Fix spelling mistakes, and add only revi
 
 Danger checks the changelog in PR CI, and you do not run it locally. It runs through the reusable [danger-pr-comment](https://github.com/danger/danger-pr-comment) workflows: a read-only job runs `danger dry_run`, and a separate `workflow_run` job posts the report without running contributed code. It posts nothing when there are no findings.
 
-CI runs separate Test, Lint, and Package workflows. Tests run on Ruby 3.3 and 4.0, listed as one `matrix.entry` array. Pin every action to a full commit SHA with a version comment.
+CI runs separate Test, Lint, and Package workflows. Tests run on Ruby 3.3 with Minitest 5 and 6, and Ruby 4.0 with Minitest 6, listed as one `matrix.entry` array. Set `MINITEST_VERSION`, for example `MINITEST_VERSION="~> 5.0" bundle update minitest`, to test another Minitest locally. Pin every action to a full commit SHA with a version comment.
 
 ## Tests
 
-Specs live in `spec/`. Test the core directly, and test the adapters and command line by running real fixture projects from `spec/fixtures/` with RSpec, Minitest, and `frontrun` in subprocesses. Use `example.com` for any email address in fixtures.
+Specs live in `spec/`, with the core in `spec/frontrun/` and framework runs in `spec/integration/`. Test the core directly, and test the adapters and command line by running real fixture projects from `spec/fixtures/` with RSpec, Minitest, and `frontrun` in subprocesses. `spec/support/fixture_project.rb` copies a fixture into its own Git repository, and `spec/support/subprocess_coverage.rb` adds subprocess coverage to the report through `RUBYOPT`. Use `example.com` for any email address in fixtures.
 
 ## Pull Requests
 

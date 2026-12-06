@@ -2,6 +2,10 @@
 
 A small shop library with ten Minitest tests, set up as the main README describes: `test/test_helper.rb` requires `frontrun/minitest` before the library. `A=-v` prints each test so you can see the order.
 
+![Frontrun running the Minitest demo](demo.gif)
+
+The recording ([MP4](demo.mp4)) runs the suite once, then breaks the discount and runs it again. The tests that cover the broken line run first, and they're the ones that fail. After the fix, all the tests pass, and the ones that just failed run first. Each line shows the test, its time in seconds, and its result: `.` for a pass and `F` for a failure. The recording keeps only those lines and the messages from Frontrun.
+
 ## Setup
 
 From a clean checkout of Frontrun:

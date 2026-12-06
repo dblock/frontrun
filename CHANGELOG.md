@@ -5,4 +5,5 @@
 - [#2](https://github.com/dblock/frontrun/pull/2): Order RSpec and Minitest runs by changed lines and recent failures, and list likely tests with `frontrun list` - [@dblock](https://github.com/dblock).
 - [#4](https://github.com/dblock/frontrun/pull/4): Release through GitHub Actions with ruby-gem-release and RubyGems Trusted Publishing - [@dblock](https://github.com/dblock).
 - [#5](https://github.com/dblock/frontrun/pull/5): Add RSpec and Minitest demo projects with steps to reproduce the ordering - [@dblock](https://github.com/dblock).
+- [#6](https://github.com/dblock/frontrun/pull/6): Add recordings of the RSpec and Minitest demos - [@dblock](https://github.com/dblock).
 - Your contribution here.

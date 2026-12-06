@@ -4,6 +4,7 @@ source 'https://rubygems.org'
 
 gemspec
 
+gem 'benchmark-ips', '~> 2.15', require: false
 gem 'commonmarker', '~> 2.10', require: false
 gem 'danger', require: false
 gem 'danger-changelog', require: false

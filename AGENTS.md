@@ -4,7 +4,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup, commands, tests, and PR rules
 
 ## Rules to Keep
 
-- The library lives in `lib/frontrun/`, with the framework-neutral core apart from the adapters in `lib/frontrun/rspec/` and `lib/frontrun/minitest/`. Specs live in `spec/`, real projects that the specs run live in `spec/fixtures/`, and demo projects with step-by-step READMEs live in `demos/`. Keep the demo READMEs' commands and output in step with `spec/integration/demos_spec.rb` and the actual behavior, and record `demo.gif` and `demo.mp4` again from `demo.tape` with VHS when the output changes.
+- The library lives in `lib/frontrun/`, with the framework-neutral core apart from the adapters in `lib/frontrun/rspec/` and `lib/frontrun/minitest/`. Specs live in `spec/`, real projects that the specs run live in `spec/fixtures/`, demo projects with step-by-step READMEs live in `demos/`, and benchmarks live in `bench/`. Keep the demo READMEs' commands and output in step with `spec/integration/demos_spec.rb` and the actual behavior, and record `demo.gif` and `demo.mp4` again from `demo.tape` with VHS when the output changes.
 - Support Ruby 3.3 and newer, `rspec-core` 3.13, and Minitest 5 and 6. Add no runtime dependencies beyond the standard library and Git.
 - Use only public RSpec, Minitest, and `Coverage` interfaces: `config.ordering_registry`, reporter listeners, `Minitest::Runnable.runnables`, `runnable_methods`, Minitest plugins, and `Coverage.peek_result`. DESIGN explains why RSpec ordering goes through the registry.
 - Never clear, stop, or restart `Coverage`. SimpleCov shares the counters.
@@ -12,6 +12,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup, commands, tests, and PR rules
 - When `--only` or `FRONTRUN_ONLY` cannot connect a change to tests, pick every test and say why. Never pick fewer tests in a way that could skip a failure.
 - Keep test identities stable across edits elsewhere in a file: RSpec file and full description, Minitest `Class#method`.
 - Without data, keep the framework's normal order and seed.
+- Keep `bundle exec rake bench` working when behavior changes, including its checks. For a performance change, report the benchmark numbers before and after, measured on the same machine.
 - Test behavior with real RSpec and Minitest runs of fixture projects in subprocesses, not mocks alone. Aim for close to full line and branch coverage of `lib/`.
 
 ## Safety

@@ -4,7 +4,7 @@ A small shop library with ten RSpec examples, set up as the main README describe
 
 ![Frontrun running the RSpec demo](demo.gif)
 
-The recording ([MP4](demo.mp4)) runs the suite once, then breaks the discount and runs it again. The examples that cover the broken line run first, and they're the ones that fail. After the fix, all the examples pass, and the ones that just failed run first.
+The recording ([MP4](demo.mp4)) runs the suite once, then breaks the discount. `FRONTRUN_ONLY=likely` runs only the examples that cover the broken line, and they fail. The whole suite runs them first. After the fix, all the examples pass, and the ones that just failed run first.
 
 ## Setup
 
@@ -30,7 +30,7 @@ Framework: rspec.
 Baseline: f50f3d3868cd from 2026-12-06T21:59:26Z with Ruby 4.0.9, 10 tests.
 History: 10 tests, 0 failed recently.
 Changes: 0 files changed, 0 tests cover changed lines, 0 test files changed.
-Likely: tests in tiers 1 to 3.
+Likely: tests in tiers 1 to 4, or 1 to 3 when affected.
 ```
 
 The examples still run in random order, because nothing has changed yet.
@@ -50,7 +50,27 @@ bundle exec frontrun list --only likely --explain
 3  spec/shop/discount_spec.rb  covers a changed line
 ```
 
-The changed line is in `lib/shop/discount.rb`, but examples in three files run it. Run the suite:
+The changed line is in `lib/shop/discount.rb`, but examples in three files run it. Run only the likely examples:
+
+```sh
+FRONTRUN_ONLY=likely bundle exec rspec
+```
+
+```text
+frontrun: running 4 of 10 tests: 4 cover changed lines.
+
+Shop::Discount
+  takes 10% off larger orders (FAILED - 1)
+  takes 10% off orders of 100.00 (FAILED - 2)
+
+Shop::Receipt
+  totals with discount and tax (FAILED - 3)
+
+Shop::Cart
+  discounts large orders (FAILED - 4)
+```
+
+All four fail. Run the whole suite:
 
 ```sh
 bundle exec rspec

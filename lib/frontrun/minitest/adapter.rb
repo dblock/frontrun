@@ -75,15 +75,19 @@ module Frontrun
 
       # Called by Minitest once its options are known and every test file has loaded.
       def init(options)
-        @plan = load_plan(options[:seed].to_i)
+        plan = load_plan(options[:seed].to_i)
+        @plan = plan if plan&.data?
+        @selection = Selection.new(plan, @config.only) if plan && @config.only
+        Frontrun.warn_once(@selection.summary(@identity.entries)) if @selection
         ::Minitest::Runnable.runnables.extend(ShuffleOrder) if @plan
         @total = @identity.entries.size
-        @full = full_run?(options)
+        @full = full_run?(options) && (@selection.nil? || !@selection.all_reason.nil?)
         @run.start(full: @full, coverage: serial?)
         ::Minitest.reporter << Reporter.new(self)
       end
 
       def order_methods(klass, methods)
+        methods = select_methods(klass, methods) if @selection && klass.name
         return methods unless @plan && Adapter.run_order(klass) == :random
 
         methods.sort_by do |name|
@@ -115,9 +119,16 @@ module Frontrun
 
       private
 
+      # The tests that `FRONTRUN_ONLY` selects.
+      def select_methods(klass, methods)
+        methods.select do |name|
+          entry = @identity.entry(klass, name)
+          @selection.include?(entry.key, entry.file)
+        end
+      end
+
       def load_plan(seed)
-        plan = Plan.load(@config, framework: 'minitest', seed: seed)
-        plan if plan.data?
+        Plan.load(@config, framework: 'minitest', seed: seed)
       rescue Error => e
         Frontrun.warn_once("#{e.message} Keeping Minitest's order.")
         nil

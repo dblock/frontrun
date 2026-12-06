@@ -52,14 +52,16 @@ RSpec.describe Frontrun::Configuration do
   end
 
   it 'applies the environment' do
-    config = load('FRONTRUN' => 'off', 'FRONTRUN_RECORD' => '0', 'FRONTRUN_DIR' => 'cache', 'FRONTRUN_FAILED_RUNS' => '2')
-    expect(config).to have_attributes(enabled: false, record: false, dir: 'cache', failed_runs: 2)
+    config = load('FRONTRUN' => 'off', 'FRONTRUN_RECORD' => '0', 'FRONTRUN_DIR' => 'cache', 'FRONTRUN_FAILED_RUNS' => '2',
+                  'FRONTRUN_ONLY' => 'affected')
+    expect(config).to have_attributes(enabled: false, record: false, dir: 'cache', failed_runs: 2, only: 'affected')
     expect(config).not_to be_records
   end
 
   it 'treats empty variables as unset' do
-    config = load('FRONTRUN' => '', 'FRONTRUN_RECORD' => '', 'FRONTRUN_DIR' => '', 'FRONTRUN_FAILED_RUNS' => '', 'FRONTRUN_CONFIG' => '')
-    expect(config).to have_attributes(enabled: true, record: true, dir: 'tmp/frontrun', failed_runs: 1)
+    config = load('FRONTRUN' => '', 'FRONTRUN_RECORD' => '', 'FRONTRUN_DIR' => '', 'FRONTRUN_FAILED_RUNS' => '', 'FRONTRUN_CONFIG' => '',
+                  'FRONTRUN_ONLY' => '')
+    expect(config).to have_attributes(enabled: true, record: true, dir: 'tmp/frontrun', failed_runs: 1, only: nil)
   end
 
   it 'detects parallel_tests, which turns off writes' do
@@ -69,6 +71,7 @@ RSpec.describe Frontrun::Configuration do
 
   it 'rejects invalid values' do
     expect { load('FRONTRUN' => 'maybe') }.to raise_error(Frontrun::Error, 'FRONTRUN must be 1 or 0, not "maybe".')
+    expect { load('FRONTRUN_ONLY' => 'all') }.to raise_error(Frontrun::Error, 'FRONTRUN_ONLY must be likely or affected, not "all".')
     expect { load('FRONTRUN_FAILED_RUNS' => '0') }.to raise_error(Frontrun::Error, /failed_runs must be a whole number of at least 1/)
     config = described_class.new(root: root)
     expect { config.framework = 'cucumber' }.to raise_error(Frontrun::Error, /framework must be rspec or minitest/)

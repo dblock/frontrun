@@ -14,6 +14,11 @@ RSpec.describe 'Demos' do
     project.frontrun('list', '--only', 'likely', *args).out.lines(chomp: true)
   end
 
+  def expect_only(result, tests)
+    expect(result.err).to include('frontrun: running 4 of 10 tests: 4 cover changed lines.')
+    expect(result.out).to include(*tests)
+  end
+
   # The groups that ran, in order, each with its tests in order.
   def expect_first(order, tests, last:)
     expect(order.keys.last).to eq(last)
@@ -38,6 +43,7 @@ RSpec.describe 'Demos' do
       expect(run.values.flatten.size).to eq(10)
       break_discount
       expect(likely).to contain_exactly('spec/shop/cart_spec.rb', 'spec/shop/receipt_spec.rb', 'spec/shop/discount_spec.rb')
+      expect_only(project.rspec(env: { 'FRONTRUN_ONLY' => 'likely' }), ['4 examples, 4 failures'])
       expect_first(run, covering, last: 'Shop::Tax')
       project.git('checkout', '--', 'lib/shop/discount.rb')
       expect_first(run, covering, last: 'Shop::Tax')
@@ -62,6 +68,7 @@ RSpec.describe 'Demos' do
       expect(run.values.flatten.size).to eq(10)
       break_discount
       expect(likely).to contain_exactly('test/shop/cart_test.rb', 'test/shop/receipt_test.rb', 'test/shop/discount_test.rb')
+      expect_only(project.minitest(env: { 'FRONTRUN_ONLY' => 'likely' }), ['4 runs, 4 assertions, 4 failures'])
       expect_first(run, covering, last: 'TaxTest')
       project.git('checkout', '--', 'lib/shop/discount.rb')
       expect_first(run, covering, last: 'TaxTest')

@@ -18,6 +18,22 @@ module Frontrun
         end
       end
 
+      # Excludes the examples that `FRONTRUN_ONLY` leaves out, by the ID that derived metadata gives each one.
+      class Exclusion
+        def initialize(adapter)
+          @adapter = adapter
+        end
+
+        def ===(id)
+          !@adapter.selected?(id)
+        end
+
+        def inspect
+          "tests outside FRONTRUN_ONLY=#{@adapter.scope}"
+        end
+        alias to_s inspect
+      end
+
       def self.install(rspec = ::RSpec.configuration, config = nil)
         config ||= Frontrun.config
         return unless config.enabled
@@ -41,6 +57,30 @@ module Frontrun
         @rspec.on_example_group_definition { adapter.install_ordering }
         @rspec.append_before(:suite) { adapter.start }
         @rspec.around { |example| adapter.around(example) }
+        install_selection if @config.only
+      end
+
+      # Runs only the examples that `FRONTRUN_ONLY` selects, through RSpec's own exclusion filter.
+      def install_selection
+        @rspec.define_derived_metadata do |metadata|
+          metadata[:frontrun] = "#{metadata[:rerun_file_path]}[#{metadata[:scoped_id]}]".delete_prefix('./')
+        end
+        @rspec.filter_run_excluding(frontrun: Exclusion.new(self))
+      end
+
+      def scope
+        @config.only
+      end
+
+      # Whether `FRONTRUN_ONLY` selects the example with this ID. RSpec asks once every spec file has loaded.
+      def selected?(id)
+        @selected ||= begin
+          selection = Selection.new(loaded_plan, scope) if loaded_plan
+          entries = identity.entries
+          Frontrun.warn_once(selection.summary(entries)) if selection
+          entries.to_h { |entry| [entry.id, selection.nil? || selection.include?(entry.key, entry.file)] }
+        end
+        @selected.fetch(id, true)
       end
 
       # Replaces RSpec's random or defined order, and keeps any other order.
@@ -58,11 +98,17 @@ module Frontrun
       def plan
         return @plan if defined?(@plan)
 
-        plan = Plan.load(@config, framework: 'rspec', seed: @rspec.seed)
-        @plan = plan.data? ? plan : nil
+        @plan = loaded_plan&.data? ? loaded_plan : nil
+      end
+
+      # The plan even without data, or nil when it cannot load.
+      def loaded_plan
+        return @loaded_plan if defined?(@loaded_plan)
+
+        @loaded_plan = Plan.load(@config, framework: 'rspec', seed: @rspec.seed)
       rescue Error => e
         Frontrun.warn_once("#{e.message} Keeping RSpec's order.")
-        @plan = nil
+        @loaded_plan = nil
       end
 
       def identity

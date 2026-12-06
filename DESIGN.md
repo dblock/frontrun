@@ -51,7 +51,7 @@ Frontrun diffs the baseline commit against the working tree, including uncommitt
 
 When the baseline commit is missing from a shallow clone, Frontrun fetches it with `git fetch --depth=1 origin <sha>`. If that fails, it uses the default order.
 
-The rules are conservative, so that `--only likely` never skips a test that could fail:
+The rules are conservative, so that `--only` and `FRONTRUN_ONLY` never skip a test that could fail:
 
 - Hunks of only blank lines and comments are ignored.
 - A pure insertion maps to the lines on both sides of it.
@@ -89,7 +89,13 @@ Renaming a test resets its history. Its file changed, so it still runs early.
 
 `frontrun list` prints the tests in tier order, as files or as single tests in the runner's own format: `spec/user_spec.rb[1:2:1]` for RSpec and `test/user_test.rb:test_name` for Minitest. RSpec IDs come from loading the suite without running it.
 
-`--only likely` prints tiers 1 to 3, and tier 4 with `--include-failed`. When a changed file is not in the coverage map, or there is no usable baseline, it prints every test and says why. Configuration lists paths to ignore, such as documentation, and paths that always mean a full run, such as `Gemfile.lock`.
+`--only likely` prints tiers 1 to 4, and `--only affected` prints tiers 1 to 3. When a changed file is not in the coverage map, or there is no usable baseline, both print every test and say why. Configuration lists paths to ignore, such as documentation, and paths that always mean a full run, such as `Gemfile.lock`.
+
+## Selected Runs
+
+`FRONTRUN_ONLY` picks tests by the same rules as `--only`, inside the test run itself. It is an environment variable only, so that no committed file can make every run partial. When nothing is affected, no test runs, because the coverage map shows that no test reaches the changes. The selected tests keep their tier order, so `--fail-fast` still stops at the first likely failure.
+
+The RSpec adapter gives each example derived metadata with its ID and excludes the rest with `filter_run_excluding`, so RSpec reports the filter as usual. RSpec applies filters after every spec file loads, so the selection sees the whole suite. The Minitest adapter drops the rest from `runnable_methods`. A selected run is never complete, so it records failures but no baseline.
 
 ## Parallel Runs
 

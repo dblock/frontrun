@@ -4,7 +4,7 @@ A small shop library with ten Minitest tests, set up as the main README describe
 
 ![Frontrun running the Minitest demo](demo.gif)
 
-The recording ([MP4](demo.mp4)) runs the suite once, then breaks the discount and runs it again. The tests that cover the broken line run first, and they're the ones that fail. After the fix, all the tests pass, and the ones that just failed run first. Each line shows the test, its time in seconds, and its result: `.` for a pass and `F` for a failure. The recording keeps only those lines and the messages from Frontrun.
+The recording ([MP4](demo.mp4)) runs the suite once, then breaks the discount. `FRONTRUN_ONLY=likely` runs only the tests that cover the broken line, and they fail. The whole suite runs them first. After the fix, all the tests pass, and the ones that just failed run first. Each line shows the test, its time in seconds, and its result: `.` for a pass and `F` for a failure. The recording keeps only those lines and the messages from Frontrun.
 
 ## Setup
 
@@ -30,7 +30,7 @@ Framework: minitest.
 Baseline: f50f3d3868cd from 2026-12-06T21:59:47Z with Ruby 4.0.9, 10 tests.
 History: 10 tests, 0 failed recently.
 Changes: 0 files changed, 0 tests cover changed lines, 0 test files changed.
-Likely: tests in tiers 1 to 3.
+Likely: tests in tiers 1 to 4, or 1 to 3 when affected.
 ```
 
 The tests still run in random order, because nothing has changed yet.
@@ -51,7 +51,21 @@ bundle exec frontrun list --only likely --format tests --explain
 3  test/shop/receipt_test.rb:test_totals_with_discount_and_tax  covers a changed line
 ```
 
-The changed line is in `lib/shop/discount.rb`, but tests in three files run it. Run the suite:
+The changed line is in `lib/shop/discount.rb`, but tests in three files run it. Run only the likely tests:
+
+```sh
+FRONTRUN_ONLY=likely bundle exec rake test A=-v
+```
+
+```text
+frontrun: running 4 of 10 tests: 4 cover changed lines.
+DiscountTest#test_takes_ten_percent_off_larger_orders = 0.00 s = F
+DiscountTest#test_takes_ten_percent_off_orders_of_one_hundred = 0.00 s = F
+CartTest#test_discounts_large_orders = 0.00 s = F
+ReceiptTest#test_totals_with_discount_and_tax = 0.00 s = F
+```
+
+All four fail. Run the whole suite:
 
 ```sh
 bundle exec rake test A=-v
@@ -78,7 +92,7 @@ Undo the change. Nothing has changed now, but the tests that just failed are in 
 
 ```sh
 git checkout -- lib/shop/discount.rb
-bundle exec frontrun list --only likely --include-failed --format tests --explain
+bundle exec frontrun list --only likely --format tests --explain
 ```
 
 ```text

@@ -7,7 +7,7 @@ RSpec.describe 'RSpec integration' do
 
   def run(*args, env: {})
     result = project.rspec('--format', 'documentation', *args, env: env)
-    expect(result.out).to include('examples')
+    expect(result.out).to include('example')
     result
   end
 
@@ -92,5 +92,69 @@ RSpec.describe 'RSpec integration' do
     result = run
     expect(result).to be_success
     expect(result.err).to include("frontrun: .frontrun.yml has an unknown key colour. Keeping RSpec's order.")
+  end
+
+  describe 'FRONTRUN_ONLY' do
+    def names(result)
+      result.out.lines.grep(/\A    \S/).map(&:strip)
+    end
+
+    it 'runs only the examples that cover changed lines' do
+      run
+      project.edit('lib/calculator.rb') { |source| source.sub('left + right', 'left + (right)') }
+      result = run(env: { 'FRONTRUN_ONLY' => 'affected' })
+      expect(result).to be_success
+      expect(names(result)).to contain_exactly('adds', 'adds negative numbers')
+      expect(result.err).to include('frontrun: running 2 of 4 tests: 2 cover changed lines.')
+      expect(result.err).not_to include('working tree')
+    end
+
+    it 'adds recently failed examples when likely, and writes no baseline' do
+      run
+      run(env: { 'FAIL' => 'subtract' })
+      baseline = File.read(project.path('tmp/frontrun/baseline.json'))
+      result = run(env: { 'FRONTRUN_ONLY' => 'likely' })
+      expect(names(result)).to eq(['subtracts'])
+      expect(result.err).to include('frontrun: running 1 of 4 tests: 1 failed recently.')
+      expect(File.read(project.path('tmp/frontrun/baseline.json'))).to eq(baseline)
+      expect(project.history.values.map { |entry| entry['passed'].last }).to all(be(true))
+    end
+
+    it 'stops at the first failure with --fail-fast' do
+      run
+      project.edit('lib/calculator.rb') { |source| source.sub('left + right', 'left - right') }
+      result = run('--fail-fast', env: { 'FRONTRUN_ONLY' => 'affected' })
+      expect(result).not_to be_success
+      expect(result.out).to include('1 example, 1 failure')
+    end
+
+    it 'runs nothing when no test covers the changes' do
+      run
+      result = run(env: { 'FRONTRUN_ONLY' => 'affected' })
+      expect(result).to be_success
+      expect(result.out).to include('0 examples, 0 failures')
+      expect(result.err).to include('frontrun: no tests cover the changes.')
+    end
+
+    it 'runs every example and records a baseline without data' do
+      result = run(env: { 'FRONTRUN_ONLY' => 'affected' })
+      expect(result.out).to include('4 examples, 0 failures')
+      expect(result.err).to include('frontrun: running every test because there is no baseline yet.')
+      expect(project.baseline).to include('tests' => 4)
+    end
+
+    it 'runs every example when a change maps to no test' do
+      run
+      project.write('lib/new.rb', "1\n")
+      result = run(env: { 'FRONTRUN_ONLY' => 'affected' })
+      expect(result.out).to include('4 examples, 0 failures')
+      expect(result.err).to include('frontrun: running every test because lib/new.rb is new.')
+    end
+
+    it 'runs every example for an unknown value' do
+      result = run(env: { 'FRONTRUN_ONLY' => 'some' })
+      expect(result.out).to include('4 examples, 0 failures')
+      expect(result.err).to include('frontrun: FRONTRUN_ONLY must be likely or affected, not "some".')
+    end
   end
 end

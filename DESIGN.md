@@ -1,6 +1,6 @@
 # Design
 
-Frontrun orders a test run so that the tests most likely to fail run first, and lists those tests for other runners. It plugs into a normal RSpec or Minitest run and never runs tests itself.
+Frontrun orders a test run so that the tests most likely to fail run first, and lists those tests for other runners. It plugs into a normal RSpec or Minitest run and never runs tests itself. The [README](README.md) and [docs/](docs/) describe its options and limitations for users.
 
 ## Goals and Non-Goals
 
@@ -94,7 +94,7 @@ Renaming a test resets its history. Its file changed, so it still runs early.
 
 `frontrun list` prints the tests in tier order, as files or as single tests in the runner's own format: `spec/user_spec.rb[1:2:1]` for RSpec and `test/user_test.rb:test_name` for Minitest. RSpec IDs come from loading the suite without running it.
 
-`--only likely` prints tiers 1 to 4, and `--only affected` prints tiers 1 to 3. When a changed file is not in the coverage map, or there is no usable baseline, both print every test and say why. Configuration lists paths to ignore, such as documentation, and paths that always mean a full run, such as `Gemfile.lock`.
+`--only likely` prints tests that cover a changed line, are in a changed test file, or failed recently: tiers 1 to 4. `--only affected` leaves out tests that only failed recently: tiers 1 to 3. When a changed file is not in the coverage map, or there is no usable baseline, both print every test and say why. Configuration lists paths to ignore, such as documentation, and paths that always mean a full run, such as `Gemfile.lock`.
 
 ## Selected Runs
 

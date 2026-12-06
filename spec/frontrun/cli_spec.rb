@@ -106,13 +106,13 @@ RSpec.describe Frontrun::CLI do
         project.edit('lib/calculator.rb') { |source| source.sub('left - right', 'left - (right)') }
         result = project.frontrun('list', '--only', 'likely', '--format', 'tests', '--explain')
         expect(result.out.lines.map(&:chomp)).to contain_exactly(failed, changed)
-        expect(result.err).to include("3  #{changed}  covers a changed line")
+        expect(result.err).to include("#{changed}  covers a changed line")
         files = project.frontrun('list', '--only', 'likely')
         expect(files.out).to eq("#{test_file}\n")
         status = project.frontrun('status')
         expect(status.out).to include("Framework: #{framework}.", 'Baseline: ', 'with Ruby', '4 tests.',
                                       'Changes: 1 file changed, 2 tests cover changed lines, 0 test files changed.',
-                                      'Likely: tests in tiers 1 to 4, or 1 to 3 when affected.')
+                                      'Likely: tests that cover changed lines, are in changed test files, or failed recently.')
       end
 
       it 'lists recently failed tests as likely but not affected' do
@@ -122,7 +122,7 @@ RSpec.describe Frontrun::CLI do
         expect(affected.out).to eq('')
         result = project.frontrun('list', '--only', 'likely', '--format', 'tests', '--explain')
         expect(result.out).to eq("#{failed}\n")
-        expect(result.err).to include("4  #{failed}  failed recently")
+        expect(result.err).to include("#{failed}  failed recently")
         everything = project.frontrun('list', '--format', 'tests')
         expect(everything.out.lines.first).to eq("#{failed}\n")
         expect(everything.out.lines.size).to eq(4)

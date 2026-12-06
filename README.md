@@ -4,18 +4,16 @@
 
 [![Test](https://github.com/dblock/frontrun/actions/workflows/test.yml/badge.svg)](https://github.com/dblock/frontrun/actions/workflows/test.yml) [![Lint](https://github.com/dblock/frontrun/actions/workflows/lint.yml/badge.svg)](https://github.com/dblock/frontrun/actions/workflows/lint.yml) [![Package](https://github.com/dblock/frontrun/actions/workflows/package.yml/badge.svg)](https://github.com/dblock/frontrun/actions/workflows/package.yml) [![Coverage Status](https://coveralls.io/repos/github/dblock/frontrun/badge.svg?branch=master)](https://coveralls.io/github/dblock/frontrun?branch=master)
 
-Run the tests most likely to fail first, based on the code you changed and the tests that failed last time. Frontrun plugs into RSpec and Minitest, and lists the likely tests for other runners.
+Run the tests most likely to fail first, based on the code you changed and the tests that failed last time.
 
-To watch it reorder a suite, follow the [RSpec](demos/rspec/README.md) or [Minitest](demos/minitest/README.md) demo.
+Frontrun drops into RSpec and Minitest. Add the gem, require it in your test helper, and keep running `rspec` or `rake test` as before. There is no separate step to build a coverage map, no command that picks the tests, and no service. Each normal run records what the next one needs.
 
 ## Installation
 
-Frontrun requires Ruby 3.3 or newer, and Git. It has not been published yet.
+Frontrun requires Ruby 3.3 or newer, Git, and either `rspec-core` 3.13 or Minitest 5 or 6.
 
-```ruby
-group :test do
-  gem 'frontrun', github: 'dblock/frontrun'
-end
+```sh
+bundle add frontrun --group test
 ```
 
 ## Usage
@@ -35,71 +33,60 @@ require 'minitest/autorun'
 require 'frontrun/minitest'
 ```
 
-Run your tests as usual. Each full passing run on a clean working tree records which lines each test runs into `tmp/frontrun/`. Every run records which tests failed. The next run puts tests in five tiers and runs them in this order:
+Run your tests as usual. The tests that cover your changes and the tests that failed recently run first. See [How It Works](docs/how-it-works.md).
 
-1. Tests that cover a changed line and failed recently.
-2. Tests in a new or changed test file.
-3. Tests that cover a changed line.
-4. Tests that failed recently.
-5. Everything else.
-
-Changes are everything since the last full passing run: later commits, uncommitted edits, and new files. Within a tier, shorter tests run first, and the random seed breaks ties. Without data, the order is the framework's own.
-
-Keep `tmp/frontrun/` between CI runs, for example with [actions/cache](https://github.com/actions/cache), so that each build starts from the last passing one.
-
-```yaml
-- uses: actions/cache@v6
-  with:
-    path: tmp/frontrun
-    key: frontrun-${{ github.sha }}
-    restore-keys: frontrun-
-```
-
-To run only some tests, set `FRONTRUN_ONLY`. `likely` runs tiers 1 to 4, and `affected` runs tiers 1 to 3, leaving out tests that only failed recently. They still run in tier order, so `--fail-fast` stops at the first likely failure.
+To run only the tests likely to fail, set `FRONTRUN_ONLY`:
 
 ```console
 $ FRONTRUN_ONLY=likely bundle exec rspec
-frontrun: running 2 of 10 tests: 2 cover changed lines.
+frontrun: running 4 of 10 tests: 4 cover changed lines.
 ```
 
-When no test covers the changes, no test runs. When Frontrun cannot connect a change to tests, such as a new file or a change to `Gemfile.lock`, or there is no data yet, every test runs and Frontrun says why. A selected run records failures but never coverage.
+See [Selecting Tests](docs/selecting-tests.md) for the choices, and for listing tests for another runner.
 
-To list tests for another runner, run `frontrun list`. It prints test files in order, or single tests with `--format tests`. `--only likely` and `--only affected` pick tests as `FRONTRUN_ONLY` does. `--explain` prints each test's tier and reason to standard error.
+To watch it reorder a suite, follow the [RSpec](demos/rspec/README.md) or [Minitest](demos/minitest/README.md) demo.
 
-```console
-$ bundle exec frontrun list --only likely --format tests --explain
-spec/calculator_spec.rb[1:2:1]
-3  spec/calculator_spec.rb[1:2:1]  covers a changed line
+## GitHub Actions
+
+Keep `tmp/frontrun/` between builds, and save it even when tests fail. This workflow runs the likely tests first and stops at the first failure. When they pass, it runs everything, which records coverage for the next build.
+
+```yaml
+steps:
+  - uses: actions/checkout@v7
+  - uses: ruby/setup-ruby@v1
+    with:
+      bundler-cache: true
+  - uses: actions/cache/restore@v6
+    with:
+      path: tmp/frontrun
+      key: frontrun-${{ github.run_id }}-${{ github.run_attempt }}
+      restore-keys: frontrun-
+  - run: bundle exec rspec --fail-fast
+    env:
+      FRONTRUN_ONLY: likely
+  - run: bundle exec rspec
+  - uses: actions/cache/save@v6
+    if: always()
+    with:
+      path: tmp/frontrun
+      key: frontrun-${{ github.run_id }}-${{ github.run_attempt }}
 ```
 
-`frontrun status` describes the data and the changes.
+See [GitHub Actions](docs/github-actions.md) for how the cache works and for other strategies.
 
 ## Configuration
 
-Settings go in `.frontrun.yml`, or a file that `FRONTRUN_CONFIG` names.
+Frontrun needs no configuration. To change where it keeps data, which changes it ignores, and which changes run every test, see [Configuration](docs/configuration.md).
 
-```yaml
-dir: tmp/frontrun          # where the data lives
-record: true               # record coverage on full passing runs
-failed_runs: 1             # a test failed recently if it failed in this many last runs
-ignore: ['**/*.md', 'docs/**/*']
-full_run: ['Gemfile', 'Gemfile.lock', '*.gemspec', '.frontrun.yml', '.rspec']
-framework: rspec           # rspec or minitest, detected from spec/ or test/
-test_files: ['spec/**/*_spec.rb']
-```
+## Documentation
 
-Changes to `ignore` paths are ignored, and changes to `full_run` paths make `FRONTRUN_ONLY` and `--only` pick every test.
-
-| Variable               | Effect                                  |
-| ---                    | ---                                     |
-| `FRONTRUN=0`           | Turns Frontrun off.                     |
-| `FRONTRUN_RECORD=0`    | Records failures but not coverage.      |
-| `FRONTRUN_DIR`         | Overrides `dir`.                        |
-| `FRONTRUN_FAILED_RUNS` | Overrides `failed_runs`.                |
-| `FRONTRUN_CONFIG`      | Names the configuration file.           |
-| `FRONTRUN_ONLY`        | Runs only `likely` or `affected` tests. |
-
-Under [parallel_tests](https://github.com/grosser/parallel_tests), detected by `TEST_ENV_NUMBER` or `PARALLEL_TEST_GROUPS`, each process orders its own tests and writes nothing. With `FRONTRUN_ONLY`, each process runs the selected tests among its own.
+- [How It Works](docs/how-it-works.md)
+- [Selecting Tests](docs/selecting-tests.md)
+- [Configuration](docs/configuration.md)
+- [GitHub Actions](docs/github-actions.md)
+- [Limitations](docs/limitations.md)
+- [RSpec Demo](demos/rspec/README.md)
+- [Minitest Demo](demos/minitest/README.md)
 
 ## Contributing
 

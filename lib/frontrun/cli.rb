@@ -51,7 +51,7 @@ module Frontrun
       items = select(items, plan, options)
       items.sort_by(&:sort_key).each do |item|
         @out.puts item.id
-        @err.puts "#{item.tier}  #{item.id}  #{plan.ranker.reason(item.tier)}" if options[:explain]
+        @err.puts "#{item.id}  #{plan.ranker.reason(item.tier)}" if options[:explain]
       end
       0
     end
@@ -145,7 +145,7 @@ module Frontrun
       @out.puts "History: #{history_text(plan)}."
       @out.puts "Changes: #{changes_text(plan.changes)}." unless plan.changes.problem
       reason = plan.full_reason
-      @out.puts(reason ? "Likely: every test, because #{reason}." : 'Likely: tests in tiers 1 to 4, or 1 to 3 when affected.')
+      @out.puts(reason ? "Likely: every test, because #{reason}." : 'Likely: tests that cover changed lines, are in changed test files, or failed recently.')
       0
     end
 

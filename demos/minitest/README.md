@@ -30,7 +30,7 @@ Framework: minitest.
 Baseline: f50f3d3868cd from 2026-12-06T21:59:47Z with Ruby 4.0.9, 10 tests.
 History: 10 tests, 0 failed recently.
 Changes: 0 files changed, 0 tests cover changed lines, 0 test files changed.
-Likely: tests in tiers 1 to 4, or 1 to 3 when affected.
+Likely: tests that cover changed lines, are in changed test files, or failed recently.
 ```
 
 The tests still run in random order, because nothing has changed yet.
@@ -45,10 +45,10 @@ bundle exec frontrun list --only likely --format tests --explain
 ```
 
 ```text
-3  test/shop/discount_test.rb:test_takes_ten_percent_off_orders_of_one_hundred  covers a changed line
-3  test/shop/discount_test.rb:test_takes_ten_percent_off_larger_orders  covers a changed line
-3  test/shop/cart_test.rb:test_discounts_large_orders  covers a changed line
-3  test/shop/receipt_test.rb:test_totals_with_discount_and_tax  covers a changed line
+test/shop/discount_test.rb:test_takes_ten_percent_off_orders_of_one_hundred  covers a changed line
+test/shop/discount_test.rb:test_takes_ten_percent_off_larger_orders  covers a changed line
+test/shop/cart_test.rb:test_discounts_large_orders  covers a changed line
+test/shop/receipt_test.rb:test_totals_with_discount_and_tax  covers a changed line
 ```
 
 The changed line is in `lib/shop/discount.rb`, but tests in three files run it. Run only the likely tests:
@@ -96,10 +96,10 @@ bundle exec frontrun list --only likely --format tests --explain
 ```
 
 ```text
-4  test/shop/discount_test.rb:test_takes_ten_percent_off_larger_orders  failed recently
-4  test/shop/cart_test.rb:test_discounts_large_orders  failed recently
-4  test/shop/receipt_test.rb:test_totals_with_discount_and_tax  failed recently
-4  test/shop/discount_test.rb:test_takes_ten_percent_off_orders_of_one_hundred  failed recently
+test/shop/discount_test.rb:test_takes_ten_percent_off_larger_orders  failed recently
+test/shop/cart_test.rb:test_discounts_large_orders  failed recently
+test/shop/receipt_test.rb:test_totals_with_discount_and_tax  failed recently
+test/shop/discount_test.rb:test_takes_ten_percent_off_orders_of_one_hundred  failed recently
 ```
 
 Run again, and they go first in their classes, which run before `TaxTest`:
@@ -133,7 +133,7 @@ bundle exec frontrun list --only likely --explain
 ```
 
 ```text
-2  test/shop/tax_test.rb  is in a new or changed test file
+test/shop/tax_test.rb  is in a new or changed test file
 ```
 
 ## Reset
@@ -142,5 +142,3 @@ bundle exec frontrun list --only likely --explain
 git checkout -- .
 rm -rf tmp/frontrun
 ```
-
-The first number on each line of `--explain` is the tier. See [Usage](../../README.md#usage) for all five.

@@ -4,7 +4,11 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup, commands, tests, and PR rules
 
 ## Rules to Keep
 
-- The library lives in `lib/frontrun/`, with the framework-neutral core apart from the adapters in `lib/frontrun/rspec/` and `lib/frontrun/minitest/`. Specs live in `spec/`, real projects that the specs run live in `spec/fixtures/`, demo projects with step-by-step READMEs live in `demos/`, and benchmarks live in `bench/`. Keep the demo READMEs' commands and output in step with `spec/integration/demos_spec.rb` and the actual behavior, and record `demo.gif` and `demo.mp4` again from `demo.tape` with VHS when the output changes.
+- Code lives in these places:
+  - The library is in `lib/frontrun/`, with the framework-neutral core apart from the adapters in `lib/frontrun/rspec/` and `lib/frontrun/minitest/`.
+  - Specs are in `spec/`, and the real projects they run are in `spec/fixtures/`.
+  - Demo projects with step-by-step READMEs are in `demos/`, and benchmarks are in `bench/`.
+- Keep the demo READMEs' commands and output in step with `spec/integration/demos_spec.rb` and the actual behavior. Record `demo.gif` and `demo.mp4` again from `demo.tape` with VHS when the output changes, after committing the tape.
 - Support Ruby 3.3 and newer, `rspec-core` 3.13, and Minitest 5 and 6. Add no runtime dependencies beyond the standard library and Git.
 - Use only public RSpec, Minitest, and `Coverage` interfaces: `config.ordering_registry`, reporter listeners, `Minitest::Runnable.runnables`, `runnable_methods`, Minitest plugins, and `Coverage.peek_result`. DESIGN explains why RSpec ordering goes through the registry.
 - Never clear, stop, or restart `Coverage`. SimpleCov shares the counters.

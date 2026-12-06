@@ -2,6 +2,10 @@
 
 A small shop library with ten RSpec examples, set up as the main README describes: `spec/spec_helper.rb` requires `frontrun/rspec` before the library, and `.rspec` prints each example so you can see the order.
 
+![Frontrun running the RSpec demo](demo.gif)
+
+The recording ([MP4](demo.mp4)) runs the suite once, then breaks the discount and runs it again. The examples that cover the broken line run first, and they're the ones that fail. After the fix, all the examples pass, and the ones that just failed run first.
+
 ## Setup
 
 From a clean checkout of Frontrun:

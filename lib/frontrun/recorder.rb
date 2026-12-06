@@ -35,15 +35,26 @@ module Frontrun
     def initialize(root:, exclude: [])
       @prefix = File.join(root, '')
       @exclude = exclude.map { |path| File.join(path, '') }
+      @paths = {}
     end
 
     # The line counts of the project's files, by path relative to the root.
     def snapshot
       Coverage.peek_result.each_with_object({}) do |(file, data), counts|
-        next unless file.start_with?(@prefix) && @exclude.none? { |path| file.start_with?(path) }
+        path = relative(file)
+        next unless path
 
         lines = data.is_a?(Hash) ? data[:lines] : data
-        counts[file.delete_prefix(@prefix)] = lines if lines
+        counts[path] = lines if lines
+      end
+    end
+
+    private
+
+    # The path relative to the root, or false outside the root or in an excluded path. Each test takes a snapshot of the same files, so the paths are cached.
+    def relative(file)
+      @paths.fetch(file) do
+        @paths[file] = file.start_with?(@prefix) && @exclude.none? { |path| file.start_with?(path) } && file.delete_prefix(@prefix).freeze
       end
     end
   end

@@ -34,4 +34,15 @@ RSpec.describe Frontrun::Recorder do
     recorder = described_class.new(root: root, exclude: ["#{root}/vendor"])
     expect(recorder.snapshot).to eq('lib/a.rb' => [1], 'lib/d.rb' => [0, 1])
   end
+
+  it 'reuses the relative paths across snapshots' do
+    root = File.expand_path('../..', __dir__)
+    allow(Coverage).to receive(:peek_result).and_return("#{root}/lib/a.rb" => [1], '/elsewhere/c.rb' => [1])
+    recorder = described_class.new(root: root)
+    first = recorder.snapshot
+    allow(Coverage).to receive(:peek_result).and_return("#{root}/lib/a.rb" => [2], '/elsewhere/c.rb' => [2])
+    second = recorder.snapshot
+    expect(second).to eq('lib/a.rb' => [2])
+    expect(second.keys.first).to be_frozen.and(equal(first.keys.first))
+  end
 end

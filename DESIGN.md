@@ -31,9 +31,9 @@ Frontrun keeps its data in one directory, `tmp/frontrun/` by default, which CI c
 - `coverage.json.gz` maps each test to the lines it ran in each file.
 - `history.json` holds each test's results in its last runs and its duration.
 
-A full passing run writes the coverage map and the baseline. A filtered run, a failing run, or a run under parallel_tests never replaces them. Every run that is not under parallel_tests updates the history.
+A full passing run on a clean working tree writes the coverage map and the baseline, and only if `HEAD` did not move during the run. A filtered run, a failing run, a run with uncommitted changes, or a run under parallel_tests never replaces them, since its lines would not match the baseline commit. Every run that is not under parallel_tests updates the history.
 
-A map from another Ruby version or data format is not used.
+A map from another Ruby minor version or data format is not used, since line counts differ between Ruby versions.
 
 ## Recording
 
@@ -47,9 +47,18 @@ Recording is on by default for full runs and can be turned off in configuration 
 
 ## Changes
 
-Frontrun diffs the baseline commit against the working tree, including uncommitted and untracked files. Changed lines come out of `git diff` in the baseline's line numbers, which are the coordinates of the coverage map, so later edits that move lines do not matter.
+Frontrun diffs the baseline commit against the working tree, including uncommitted and untracked files. Changes are therefore everything since the last full passing run: commits made since, on any branch, staged and other edits, deleted files, and new files. Changed lines come out of `git diff` in the baseline's line numbers, which are the coordinates of the coverage map, so later edits that move lines do not matter.
 
 When the baseline commit is missing from a shallow clone, Frontrun fetches it with `git fetch --depth=1 origin <sha>`. If that fails, it uses the default order.
+
+The rules are conservative, so that `--only likely` never skips a test that could fail:
+
+- Hunks of only blank lines and comments are ignored.
+- A pure insertion maps to the lines on both sides of it.
+- A changed line that no test ran, a new non-test file, a non-Ruby file, and a `full_run` path mean every test is likely.
+- Renames count as a deleted file and a new file.
+
+A local baseline is only as fresh as the last full passing run on a clean tree, which developers rarely do. The older it is, the more changes fall outside the map and the more often every test is likely. Copying `tmp/frontrun` from CI to a laptop gives it the default branch's last passing build as its baseline. Rename detection and merging coverage from partial runs are possible later improvements.
 
 ## Order
 
@@ -65,7 +74,7 @@ A test failed recently when it failed in any of its last N recorded runs, where 
 
 RSpec runs each example group, and Minitest each test class, as a unit. Frontrun orders groups and classes by the best tier of any test in them, and tests within them by their own tier.
 
-RSpec's `config.order = :random` also sets the global order, and the last setting wins. Frontrun installs its order when the run starts, after the project's configuration has loaded.
+Minitest::Spec numbers anonymous `it` blocks, so adding an example renumbers the ones after it and resets their history.
 
 ## Test Identity
 
@@ -88,4 +97,8 @@ Under parallel_tests, detected by `TEST_ENV_NUMBER`, each process orders its own
 
 ## Adapters
 
-A framework-neutral core holds configuration, the data store, the diff, recording, and ranking. Each framework adapter lists tests with their identities, wraps each test for recording, applies the order, and reports results. The RSpec adapter uses `register_ordering(:global)`, and the Minitest adapter orders `Minitest::Runnable.runnables` and each class's `runnable_methods`.
+A framework-neutral core holds configuration, the data store, the diff, recording, and ranking. Each framework adapter lists tests with their identities, wraps each test for recording, applies the order, and reports results. The adapters integrate as follows:
+
+- The RSpec adapter replaces the global ordering in `config.ordering_registry`, and only when it is RSpec's random or defined order. `register_ordering(:global)` cannot be used, because `--order random` in `.rspec` is a forced option that ignores it. Frontrun installs its ordering again as each group is defined, so a later `config.order = :random` does not undo it. Without data it delegates to the ordering it replaced. Results come from a reporter listener, and coverage from an `around` hook.
+- The Minitest adapter is a Minitest plugin. It sorts the classes after Minitest shuffles `Minitest::Runnable.runnables`, and sorts each random-order class's `runnable_methods`. A class that runs in parallel turns coverage off for the run, since coverage cannot tell parallel tests apart.
+- `frontrun list --format tests` loads the suite in a subprocess with `FRONTRUN=0`, without running it.

@@ -14,8 +14,10 @@ Gem::Specification.new do |s|
   s.license     = 'MIT'
   s.required_ruby_version = '>= 3.3'
 
-  s.files         = %w[CHANGELOG.md LICENSE.txt README.md] + Dir['lib/**/*.rb']
+  s.files         = %w[CHANGELOG.md LICENSE.txt README.md] + Dir['lib/**/*.rb'] + ['exe/frontrun']
   s.require_paths = ['lib']
+  s.bindir        = 'exe'
+  s.executables   = ['frontrun']
   s.metadata = {
     'bug_tracker_uri' => 'https://github.com/dblock/frontrun/issues',
     'changelog_uri' => 'https://github.com/dblock/frontrun/blob/master/CHANGELOG.md',

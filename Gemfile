@@ -7,6 +7,7 @@ gemspec
 gem 'danger', require: false
 gem 'danger-changelog', require: false
 gem 'danger-pr-comment', require: false
+gem 'minitest', ENV.fetch('MINITEST_VERSION', '>= 5.25')
 gem 'rake'
 gem 'rspec'
 gem 'rubocop'

@@ -45,6 +45,11 @@ Frontrun reads Ruby's `Coverage` counters with `Coverage.peek_result` after each
 
 Recording is on by default for full runs and can be turned off in configuration or with `FRONTRUN_RECORD=0`.
 
+In a large suite, recording costs the most, because each test reads the counters of every loaded file. The recorder caches each file's path relative to the root, or that the file is outside the project, because every snapshot sees the same files. This saves two string allocations per project file per test, and cuts a 5,000-test recording run by about 16%. Two other options were rejected:
+
+- Comparing counts in the same pass that reads them, instead of building a snapshot first, gained nothing over the cache.
+- Caching by path object identity would avoid hashing paths, but relies on `Coverage.peek_result` returning the same strings on every call, which is not documented.
+
 ## Changes
 
 Frontrun diffs the baseline commit against the working tree, including uncommitted and untracked files. Changes are therefore everything since the last full passing run: commits made since, on any branch, staged and other edits, deleted files, and new files. Changed lines come out of `git diff` in the baseline's line numbers, which are the coordinates of the coverage map, so later edits that move lines do not matter.

@@ -102,3 +102,7 @@ A framework-neutral core holds configuration, the data store, the diff, recordin
 - The RSpec adapter replaces the global ordering in `config.ordering_registry`, and only when it is RSpec's random or defined order. `register_ordering(:global)` cannot be used, because `--order random` in `.rspec` is a forced option that ignores it. Frontrun installs its ordering again as each group is defined, so a later `config.order = :random` does not undo it. Without data it delegates to the ordering it replaced. Results come from a reporter listener, and coverage from an `around` hook.
 - The Minitest adapter is a Minitest plugin. It sorts the classes after Minitest shuffles `Minitest::Runnable.runnables`, and sorts each random-order class's `runnable_methods`. A class that runs in parallel turns coverage off for the run, since coverage cannot tell parallel tests apart.
 - `frontrun list --format tests` loads the suite in a subprocess with `FRONTRUN=0`, without running it.
+
+## Logo
+
+The logo in `assets/logo.svg` is a hand-written SVG: two chevrons on a dark green square, like a fast-forward button. The red chevron comes first, for the failing tests that run first, and the green one follows, for the tests that pass. The chevrons use the xterm terminal red `#cd0000` and green `#00cd00` that RSpec and Minitest print, on `#0f5132`. Two chevrons with a gap stay legible down to 16px, where three blur together. Edit the SVG directly; no render step is needed. The logo uses this repository's [MIT license](LICENSE.txt).

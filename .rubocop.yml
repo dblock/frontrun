@@ -1,0 +1,67 @@
+inherit_mode:
+  merge:
+    - Include
+    - Exclude
+
+AllCops:
+  TargetRubyVersion: 3.3
+  NewCops: enable
+  Include:
+    - '**/*.yml'
+    - '.github/**/*.yml'
+    - '.rubocop.yml'
+  Exclude:
+    - 'vendor/**/*'
+    - 'tmp/**/*'
+
+plugins:
+  - rubocop-md
+  - rubocop-prose
+  - rubocop-rake
+  - rubocop-rspec
+  - rubocop-spellcheck
+  - rubocop-yaml
+
+# The YAML cops otherwise run on Ruby files and skip hidden workflow paths.
+YAML/Lint/InvalidSyntax:
+  Include:
+    - '**/*.yml'
+    - '.github/**/*.yml'
+    - '.rubocop.yml'
+
+YAML/Lint/DuplicateKey:
+  Include:
+    - '**/*.yml'
+    - '.github/**/*.yml'
+    - '.rubocop.yml'
+
+Spellcheck:
+  DictionaryFiles:
+    en:
+    - gem:rubocop-spellcheck/data/en/en.dic
+    - ".spellcheck.txt"
+Spellcheck/Spelling:
+  Exclude:
+    - LICENSE.txt
+  Ruby:
+    Strings: false
+
+Prose/MaxLength:
+  Exclude:
+    - LICENSE.txt
+
+Markdown/HeadingCapitalization:
+  Enabled: true
+  Style: title_case
+
+Style/Documentation:
+  Enabled: false
+
+Layout/LineLength:
+  Enabled: false
+
+# GitHub and danger-pr-comment fix these file names.
+Naming/FileName:
+  Exclude:
+    - '.github/FUNDING.yml'
+    - '.github/workflows/danger-comment.yml'

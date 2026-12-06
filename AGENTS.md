@@ -1,0 +1,21 @@
+# Working on Frontrun
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup, commands, tests, and PR rules, and [DESIGN.md](DESIGN.md) for the design. Frontrun orders and lists tests inside a project's own RSpec or Minitest run. It is not a test runner, a remote service, or a test sharding tool.
+
+## Rules to Keep
+
+- The library lives in `lib/frontrun/`, with the framework-neutral core apart from the adapters in `lib/frontrun/rspec/` and `lib/frontrun/minitest/`. Specs live in `spec/`, and real projects that the specs run live in `spec/fixtures/`.
+- Support Ruby 3.3 and newer, `rspec-core` 3.13, and Minitest 5 and 6. Add no runtime dependencies beyond the standard library and Git.
+- Use only public RSpec, Minitest, and `Coverage` interfaces: `register_ordering`, `Minitest::Runnable.runnables`, `runnable_methods`, and `Coverage.peek_result`.
+- Never clear, stop, or restart `Coverage`. SimpleCov shares the counters.
+- Write the coverage map and baseline only after a full passing run, and never under parallel_tests.
+- When `--only likely` cannot connect a change to tests, list every test and say why. Never return a smaller list that could skip a failure.
+- Keep test identities stable across edits elsewhere in a file: RSpec file and full description, Minitest `Class#method`.
+- Without data, keep the framework's normal order and seed.
+- Test behavior with real RSpec and Minitest runs of fixture projects in subprocesses, not mocks alone. Aim for close to full line and branch coverage of `lib/`.
+
+## Safety
+
+- Do not merge, publish, or create release tags without authorization.
+- Never force-push `master`.
+- Preserve unrelated changes, and never discard work to clean up.

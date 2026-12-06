@@ -9,7 +9,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup, commands, tests, and PR rules
 - Use only public RSpec, Minitest, and `Coverage` interfaces: `config.ordering_registry`, reporter listeners, `Minitest::Runnable.runnables`, `runnable_methods`, Minitest plugins, and `Coverage.peek_result`. DESIGN explains why RSpec ordering goes through the registry.
 - Never clear, stop, or restart `Coverage`. SimpleCov shares the counters.
 - Write the coverage map and baseline only after a full passing run on a clean working tree, and never under parallel_tests.
-- When `--only likely` cannot connect a change to tests, list every test and say why. Never return a smaller list that could skip a failure.
+- When `--only` or `FRONTRUN_ONLY` cannot connect a change to tests, pick every test and say why. Never pick fewer tests in a way that could skip a failure.
 - Keep test identities stable across edits elsewhere in a file: RSpec file and full description, Minitest `Class#method`.
 - Without data, keep the framework's normal order and seed.
 - Test behavior with real RSpec and Minitest runs of fixture projects in subprocesses, not mocks alone. Aim for close to full line and branch coverage of `lib/`.

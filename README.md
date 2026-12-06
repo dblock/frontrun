@@ -55,7 +55,16 @@ Keep `tmp/frontrun/` between CI runs, for example with [actions/cache](https://g
     restore-keys: frontrun-
 ```
 
-To list tests for another runner, run `frontrun list`. It prints test files in order, or single tests with `--format tests`. With `--only likely` it prints tiers 1 to 3, and tier 4 too with `--include-failed`. `--explain` prints each test's tier and reason to standard error.
+To run only some tests, set `FRONTRUN_ONLY`. `likely` runs tiers 1 to 4, and `affected` runs tiers 1 to 3, leaving out tests that only failed recently. They still run in tier order, so `--fail-fast` stops at the first likely failure.
+
+```console
+$ FRONTRUN_ONLY=likely bundle exec rspec
+frontrun: running 2 of 10 tests: 2 cover changed lines.
+```
+
+When no test covers the changes, no test runs. When Frontrun cannot connect a change to tests, such as a new file or a change to `Gemfile.lock`, or there is no data yet, every test runs and Frontrun says why. A selected run records failures but never coverage.
+
+To list tests for another runner, run `frontrun list`. It prints test files in order, or single tests with `--format tests`. `--only likely` and `--only affected` pick tests as `FRONTRUN_ONLY` does. `--explain` prints each test's tier and reason to standard error.
 
 ```console
 $ bundle exec frontrun list --only likely --format tests --explain
@@ -63,7 +72,7 @@ spec/calculator_spec.rb[1:2:1]
 3  spec/calculator_spec.rb[1:2:1]  covers a changed line
 ```
 
-When Frontrun cannot connect a change to tests, such as a new file or a change to `Gemfile.lock`, `--only likely` prints every test and says why. `frontrun status` describes the data and the changes.
+`frontrun status` describes the data and the changes.
 
 ## Configuration
 
@@ -79,16 +88,18 @@ framework: rspec           # rspec or minitest, detected from spec/ or test/
 test_files: ['spec/**/*_spec.rb']
 ```
 
-Changes to `ignore` paths are ignored, and changes to `full_run` paths make `--only likely` list every test.
+Changes to `ignore` paths are ignored, and changes to `full_run` paths make `FRONTRUN_ONLY` and `--only` pick every test.
 
-| Variable               | Effect                             |
-| ---                    | ---                                |
-| `FRONTRUN=0`           | Turns Frontrun off.                |
-| `FRONTRUN_RECORD=0`    | Records failures but not coverage. |
-| `FRONTRUN_DIR`         | Overrides `dir`.                   |
-| `FRONTRUN_FAILED_RUNS` | Overrides `failed_runs`.           |
+| Variable               | Effect                                  |
+| ---                    | ---                                     |
+| `FRONTRUN=0`           | Turns Frontrun off.                     |
+| `FRONTRUN_RECORD=0`    | Records failures but not coverage.      |
+| `FRONTRUN_DIR`         | Overrides `dir`.                        |
+| `FRONTRUN_FAILED_RUNS` | Overrides `failed_runs`.                |
+| `FRONTRUN_CONFIG`      | Names the configuration file.           |
+| `FRONTRUN_ONLY`        | Runs only `likely` or `affected` tests. |
 
-Under [parallel_tests](https://github.com/grosser/parallel_tests), detected by `TEST_ENV_NUMBER`, each process orders its own tests and writes nothing.
+Under [parallel_tests](https://github.com/grosser/parallel_tests), detected by `TEST_ENV_NUMBER` or `PARALLEL_TEST_GROUPS`, each process orders its own tests and writes nothing. With `FRONTRUN_ONLY`, each process runs the selected tests among its own.
 
 ## Contributing
 

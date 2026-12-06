@@ -9,6 +9,7 @@ require_relative 'frontrun/coverage_index'
 require_relative 'frontrun/changes'
 require_relative 'frontrun/ranker'
 require_relative 'frontrun/plan'
+require_relative 'frontrun/selection'
 require_relative 'frontrun/recorder'
 require_relative 'frontrun/run'
 

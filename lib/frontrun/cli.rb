@@ -10,7 +10,7 @@ module Frontrun
   # The `frontrun` command: `list` prints tests in tier order, and `status` describes the data.
   class CLI
     USAGE = <<~TEXT
-      Usage: frontrun list [--only likely] [--include-failed] [--format files|tests] [--explain]
+      Usage: frontrun list [--only likely|affected] [--format files|tests] [--explain]
              frontrun status
              frontrun --version
     TEXT
@@ -59,13 +59,11 @@ module Frontrun
     def parse_list_options
       options = { format: 'files' }
       OptionParser.new do |parser|
-        parser.on('--only SCOPE', ['likely']) { |value| options[:only] = value }
-        parser.on('--include-failed') { options[:include_failed] = true }
+        parser.on('--only SCOPE', Selection::SCOPES) { |value| options[:only] = value }
         parser.on('--format FORMAT', %w[files tests]) { |value| options[:format] = value }
         parser.on('--explain') { options[:explain] = true }
       end.parse!(@argv)
       raise OptionParser::NeedlessArgument, @argv.first if @argv.any?
-      raise Error, '--include-failed needs --only likely.' if options[:include_failed] && !options[:only]
 
       options
     end
@@ -73,14 +71,13 @@ module Frontrun
     def select(items, plan, options)
       return items unless options[:only]
 
-      reason = plan.full_reason
-      if reason
+      selection = Selection.new(plan, options[:only])
+      if (reason = selection.all_reason)
         @err.puts "frontrun: listing every test because #{reason}."
         return items
       end
 
-      limit = options[:include_failed] ? 4 : 3
-      items.select { |item| item.tier <= limit }
+      items.select { |item| item.tier <= Selection::LIMITS.fetch(options[:only]) }
     end
 
     def load_plan(config)
@@ -148,7 +145,7 @@ module Frontrun
       @out.puts "History: #{history_text(plan)}."
       @out.puts "Changes: #{changes_text(plan.changes)}." unless plan.changes.problem
       reason = plan.full_reason
-      @out.puts(reason ? "Likely: every test, because #{reason}." : 'Likely: tests in tiers 1 to 3.')
+      @out.puts(reason ? "Likely: every test, because #{reason}." : 'Likely: tests in tiers 1 to 4, or 1 to 3 when affected.')
       0
     end
 

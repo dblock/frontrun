@@ -96,7 +96,7 @@ class FixtureProject
       'BUNDLE_GEMFILE' => File.join(ROOT, 'Gemfile'),
       'RUBYOPT' => "-rbundler/setup -r#{File.join(ROOT, 'spec/support/subprocess_coverage.rb')}",
       'FRONTRUN' => nil, 'FRONTRUN_RECORD' => nil, 'FRONTRUN_DIR' => nil, 'FRONTRUN_CONFIG' => nil,
-      'FRONTRUN_FAILED_RUNS' => nil, 'TEST_ENV_NUMBER' => nil, 'PARALLEL_TEST_GROUPS' => nil, 'FAIL' => nil
+      'FRONTRUN_FAILED_RUNS' => nil, 'FRONTRUN_ONLY' => nil, 'TEST_ENV_NUMBER' => nil, 'PARALLEL_TEST_GROUPS' => nil, 'FAIL' => nil
     }
   end
 end

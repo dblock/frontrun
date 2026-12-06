@@ -14,7 +14,7 @@ module Frontrun
     DEFAULT_FULL_RUN = ['Gemfile', 'Gemfile.lock', '*.gemspec', '.frontrun.yml', '.rspec'].freeze
     GLOB_FLAGS = File::FNM_PATHNAME | File::FNM_EXTGLOB | File::FNM_DOTMATCH
 
-    attr_reader :root, :dir, :enabled, :record, :failed_runs, :ignore, :full_run, :framework
+    attr_reader :root, :dir, :enabled, :record, :failed_runs, :ignore, :full_run, :framework, :only
     attr_accessor :parallel
 
     # Loads `.frontrun.yml`, or the file `FRONTRUN_CONFIG` names, then the environment.
@@ -45,6 +45,7 @@ module Frontrun
       @framework = nil
       @test_files = nil
       @parallel = false
+      @only = nil
     end
 
     # Applies settings from a mapping such as `.frontrun.yml`.
@@ -59,12 +60,13 @@ module Frontrun
       self
     end
 
-    # Applies `FRONTRUN`, `FRONTRUN_RECORD`, `FRONTRUN_DIR`, and `FRONTRUN_FAILED_RUNS`, and detects parallel_tests.
+    # Applies `FRONTRUN`, `FRONTRUN_RECORD`, `FRONTRUN_DIR`, `FRONTRUN_FAILED_RUNS`, and `FRONTRUN_ONLY`, and detects parallel_tests.
     def apply_env(env)
       self.enabled = boolean(env['FRONTRUN'], 'FRONTRUN') if present?(env['FRONTRUN'])
       self.record = boolean(env['FRONTRUN_RECORD'], 'FRONTRUN_RECORD') if present?(env['FRONTRUN_RECORD'])
       self.dir = env['FRONTRUN_DIR'] if present?(env['FRONTRUN_DIR'])
       self.failed_runs = env['FRONTRUN_FAILED_RUNS'] if present?(env['FRONTRUN_FAILED_RUNS'])
+      self.only = env['FRONTRUN_ONLY'] if present?(env['FRONTRUN_ONLY'])
       self.parallel = env.key?('TEST_ENV_NUMBER') || env.key?('PARALLEL_TEST_GROUPS')
       self
     end
@@ -81,6 +83,13 @@ module Frontrun
 
     def record=(value)
       @record = flag(value, 'record')
+    end
+
+    # Runs only likely or affected tests. Only `FRONTRUN_ONLY` sets it, so that no committed file makes every run partial.
+    def only=(value)
+      raise Error, "FRONTRUN_ONLY must be #{Selection::SCOPES.join(' or ')}, not #{value.inspect}." unless Selection::SCOPES.include?(value)
+
+      @only = value
     end
 
     def failed_runs=(value)

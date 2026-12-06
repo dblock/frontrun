@@ -46,11 +46,6 @@ RSpec.describe Frontrun::CLI do
     expect(err.string).to eq("frontrun: needless argument: now.\nfrontrun: needless argument: spec.\n")
   end
 
-  it 'needs --only likely for --include-failed' do
-    expect(cli('list', '--include-failed')).to eq(1)
-    expect(err.string).to eq("frontrun: --include-failed needs --only likely.\n")
-  end
-
   it 'needs a framework' do
     expect(cli('status')).to eq(1)
     expect(err.string).to eq("frontrun: cannot tell the test framework; set framework in .frontrun.yml.\n")
@@ -117,15 +112,15 @@ RSpec.describe Frontrun::CLI do
         status = project.frontrun('status')
         expect(status.out).to include("Framework: #{framework}.", 'Baseline: ', 'with Ruby', '4 tests.',
                                       'Changes: 1 file changed, 2 tests cover changed lines, 0 test files changed.',
-                                      'Likely: tests in tiers 1 to 3.')
+                                      'Likely: tests in tiers 1 to 4, or 1 to 3 when affected.')
       end
 
-      it 'includes recently failed tests on request' do
+      it 'lists recently failed tests as likely but not affected' do
         run_tests
         run_tests('FAIL' => 'subtract')
-        likely = project.frontrun('list', '--only', 'likely', '--format', 'tests')
-        expect(likely.out).to eq('')
-        result = project.frontrun('list', '--only', 'likely', '--include-failed', '--format', 'tests', '--explain')
+        affected = project.frontrun('list', '--only', 'affected', '--format', 'tests')
+        expect(affected.out).to eq('')
+        result = project.frontrun('list', '--only', 'likely', '--format', 'tests', '--explain')
         expect(result.out).to eq("#{failed}\n")
         expect(result.err).to include("4  #{failed}  failed recently")
         everything = project.frontrun('list', '--format', 'tests')

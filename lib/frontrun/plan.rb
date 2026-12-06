@@ -25,7 +25,7 @@ module Frontrun
       !store.history.empty? || store.baseline_problem.nil?
     end
 
-    # Why `--only likely` lists every test, or nil.
+    # Why `--only` and `FRONTRUN_ONLY` pick every test, or nil.
     def full_reason
       changes.full_reason
     end

@@ -76,4 +76,51 @@ RSpec.describe 'Minitest integration' do
     expect(result).to be_success
     expect(result.err).to include("frontrun: .frontrun.yml has an unknown key colour. Keeping Minitest's order.")
   end
+
+  describe 'FRONTRUN_ONLY' do
+    def names(result)
+      result.out.scan(/^(\w+#\w+) = /).flatten
+    end
+
+    it 'runs only the tests that cover changed lines' do
+      run
+      project.edit('lib/calculator.rb') { |source| source.sub('left + right', 'left + (right)') }
+      result = run(env: { 'FRONTRUN_ONLY' => 'affected' })
+      expect(result).to be_success
+      expect(names(result)).to contain_exactly('AddTest#test_adds', 'AddTest#test_adds_negative_numbers')
+      expect(result.err).to include('frontrun: running 2 of 4 tests: 2 cover changed lines.')
+      expect(result.err).not_to include('working tree')
+    end
+
+    it 'adds recently failed tests when likely, and writes no baseline' do
+      run
+      run(env: { 'FAIL' => 'subtract' })
+      baseline = File.read(project.path('tmp/frontrun/baseline.json'))
+      result = run(env: { 'FRONTRUN_ONLY' => 'likely' })
+      expect(names(result)).to eq(['SubtractTest#test_subtracts'])
+      expect(result.err).to include('frontrun: running 1 of 4 tests: 1 failed recently.')
+      expect(File.read(project.path('tmp/frontrun/baseline.json'))).to eq(baseline)
+    end
+
+    it 'runs nothing when no test covers the changes' do
+      run
+      result = run(env: { 'FRONTRUN_ONLY' => 'affected' })
+      expect(result).to be_success
+      expect(result.out).to include('0 runs')
+      expect(result.err).to include('frontrun: no tests cover the changes.')
+    end
+
+    it 'runs every test and records a baseline without data' do
+      result = run(env: { 'FRONTRUN_ONLY' => 'likely' })
+      expect(names(result).size).to eq(4)
+      expect(result.err).to include('frontrun: running every test because there is no baseline yet.')
+      expect(project.baseline).to include('tests' => 4)
+    end
+
+    it 'runs every test for an unknown value' do
+      result = run(env: { 'FRONTRUN_ONLY' => 'some' })
+      expect(names(result).size).to eq(4)
+      expect(result.err).to include('frontrun: FRONTRUN_ONLY must be likely or affected, not "some".')
+    end
+  end
 end

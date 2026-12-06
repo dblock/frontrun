@@ -16,9 +16,11 @@ class FixtureProject
 
   attr_reader :dir
 
-  def initialize(name)
+  # Copies spec/fixtures/<name>, or another folder of this repository with source:.
+  def initialize(name, source: 'spec/fixtures')
     @dir = File.realpath(Dir.mktmpdir('frontrun-fixture'))
-    FileUtils.cp_r(File.join(ROOT, 'spec/fixtures', name, '.'), dir)
+    FileUtils.cp_r(File.join(ROOT, source, name, '.'), dir)
+    FileUtils.rm_rf([path('tmp'), path('Gemfile.lock')])
     git('init', '--quiet', '--initial-branch=master')
     commit('Initial commit.')
   end

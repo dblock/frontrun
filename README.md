@@ -4,6 +4,8 @@
 
 Run the tests most likely to fail first, based on the code you changed and the tests that failed last time. Frontrun plugs into RSpec and Minitest, and lists the likely tests for other runners.
 
+To watch it reorder a suite, follow the [RSpec](demos/rspec/README.md) or [Minitest](demos/minitest/README.md) demo.
+
 ## Installation
 
 Frontrun requires Ruby 3.3 or newer, and Git. It has not been published yet.

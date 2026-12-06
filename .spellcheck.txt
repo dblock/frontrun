@@ -16,6 +16,7 @@ pluggable
 PRs
 rankers
 README
+READMEs
 rebase
 RSpec
 RSpec's

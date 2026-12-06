@@ -31,7 +31,7 @@ CI runs separate Test, Lint, and Package workflows. Tests run on Ruby 3.3 with M
 
 ## Tests
 
-Specs live in `spec/`, with the core in `spec/frontrun/` and framework runs in `spec/integration/`. Test the core directly, and test the adapters and command line by running real fixture projects from `spec/fixtures/` with RSpec, Minitest, and `frontrun` in subprocesses. `spec/support/fixture_project.rb` copies a fixture into its own Git repository, and `spec/support/subprocess_coverage.rb` adds subprocess coverage to the report through `RUBYOPT`. Use `example.com` for any email address in fixtures.
+Specs live in `spec/`, with the core in `spec/frontrun/` and framework runs in `spec/integration/`. Test the core directly, and test the adapters and command line by running real fixture projects from `spec/fixtures/` with RSpec, Minitest, and `frontrun` in subprocesses. `spec/support/fixture_project.rb` copies a fixture into its own Git repository, and `spec/support/subprocess_coverage.rb` adds subprocess coverage to the report through `RUBYOPT`. `spec/integration/demos_spec.rb` runs the steps of the demos in `demos/` the same way; update it and the demo READMEs together. Use `example.com` for any email address in fixtures.
 
 ## Pull Requests
 

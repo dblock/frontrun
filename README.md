@@ -1,3 +1,5 @@
+<img src="assets/logo.svg" alt="A red chevron ahead of a green chevron on a dark green square: failing tests run first." width="107">
+
 # Frontrun
 
 [![Test](https://github.com/dblock/frontrun/actions/workflows/test.yml/badge.svg)](https://github.com/dblock/frontrun/actions/workflows/test.yml) [![Lint](https://github.com/dblock/frontrun/actions/workflows/lint.yml/badge.svg)](https://github.com/dblock/frontrun/actions/workflows/lint.yml) [![Package](https://github.com/dblock/frontrun/actions/workflows/package.yml/badge.svg)](https://github.com/dblock/frontrun/actions/workflows/package.yml) [![Coverage Status](https://coveralls.io/repos/github/dblock/frontrun/badge.svg?branch=master)](https://coveralls.io/github/dblock/frontrun?branch=master)

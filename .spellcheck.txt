@@ -32,6 +32,7 @@ SimpleCov's
 spectracer
 subprocess
 subprocesses
+SVG
 txt
 untracked
 worktree

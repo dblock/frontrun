@@ -8,4 +8,5 @@
 - [#6](https://github.com/dblock/frontrun/pull/6): Add recordings of the RSpec and Minitest demos - [@dblock](https://github.com/dblock).
 - [#8](https://github.com/dblock/frontrun/pull/8): Add a logo - [@dblock](https://github.com/dblock).
 - [#9](https://github.com/dblock/frontrun/pull/9): Run only likely or affected tests with `FRONTRUN_ONLY`, and list them with `--only likely` or `--only affected` - [@dblock](https://github.com/dblock).
+- [#10](https://github.com/dblock/frontrun/pull/10): Add benchmarks with `benchmark-ips`, run with `rake bench` - [@dblock](https://github.com/dblock).
 - Your contribution here.

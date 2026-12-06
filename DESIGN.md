@@ -109,6 +109,12 @@ A framework-neutral core holds configuration, the data store, the diff, recordin
 - The Minitest adapter is a Minitest plugin. It sorts the classes after Minitest shuffles `Minitest::Runnable.runnables`, and sorts each random-order class's `runnable_methods`. A class that runs in parallel turns coverage off for the run, since coverage cannot tell parallel tests apart.
 - `frontrun list --format tests` loads the suite in a subprocess with `FRONTRUN=0`, without running it.
 
+## Benchmarks
+
+The benchmarks use [`benchmark-ips`](https://github.com/evanphx/benchmark-ips), which warms up, repeats each block for a set time, and reports the spread, so timings are not hand-rolled. They generate their projects from a fixed seed instead of committing large fixtures, so sizes are easy to change and every run sees the same suite.
+
+Whole runs go through subprocesses, as users run them, so they include loading Ruby, the framework, and Frontrun. The phases run in process against the RSpec project only, because the core does not depend on the framework. Each benchmark checks its results first, so a broken change cannot look fast. CI posts the quick profile's table without thresholds, because shared runners vary too much for a timing to fail a build.
+
 ## Logo
 
 The logo in `assets/logo.svg` is a hand-written SVG: two chevrons on a dark green square, like a fast-forward button. The red chevron comes first, for the failing tests that run first, and the green one follows, for the tests that pass. The chevrons use the xterm terminal red `#cd0000` and green `#00cd00` that RSpec and Minitest print, on `#0f5132`. Two chevrons with a gap stay legible down to 16px, where three blur together. Edit the SVG directly; no render step is needed. The logo uses this repository's [MIT license](LICENSE.txt).

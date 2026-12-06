@@ -9,6 +9,11 @@ require 'ruby-gem-release/changelog'
 RSpec::Core::RakeTask.new(:spec)
 RuboCop::RakeTask.new
 
+desc 'Run the benchmarks. Set BENCH_PROFILE=quick for the short profile.'
+task :bench do
+  ruby 'bench/bench.rb'
+end
+
 # Releases run only through the Release workflow, never from a laptop.
 %w[release release:rubygem_push release:source_control_push].each do |name|
   Rake::Task[name].clear

@@ -27,11 +27,21 @@ Keep each paragraph on one source line. Fix spelling mistakes, and add only revi
 
 Danger checks the changelog in PR CI, and you do not run it locally. It runs through the reusable [danger-pr-comment](https://github.com/danger/danger-pr-comment) workflows: a read-only job runs `danger dry_run`, and a separate `workflow_run` job posts the report without running contributed code. It posts nothing when there are no findings.
 
-CI runs separate Test, Lint, Package, and Benchmarks workflows. Tests run on Ruby 3.3 with Minitest 5 and 6, and Ruby 4.0 with Minitest 6, listed as one `matrix.entry` array. Set `MINITEST_VERSION`, for example `MINITEST_VERSION="~> 5.0" bundle update minitest`, to test another Minitest locally. Pin every action to a full commit SHA with a version comment.
+CI runs separate Test, Lint, Package, and Benchmarks workflows.
+
+- Tests run on Ruby 3.3 with Minitest 5 and 6, and Ruby 4.0 with Minitest 6, listed as one `matrix.entry` array.
+- To test another Minitest locally, set `MINITEST_VERSION`, for example `MINITEST_VERSION="~> 5.0" bundle update minitest`.
+- Pin every action to a full commit SHA with a version comment.
+- Most of the Test job is the specs' real subprocess runs, and each costs a Ruby start with `bundler/setup` and SimpleCov. Gems are cached, and each workflow cancels superseded PR runs.
 
 ## Tests
 
-Specs live in `spec/`, with the core in `spec/frontrun/` and framework runs in `spec/integration/`. Test the core directly, and test the adapters and command line by running real fixture projects from `spec/fixtures/` with RSpec, Minitest, and `frontrun` in subprocesses. `spec/support/fixture_project.rb` copies a fixture into its own Git repository, and `spec/support/subprocess_coverage.rb` adds subprocess coverage to the report through `RUBYOPT`. `spec/integration/demos_spec.rb` runs the steps of the demos in `demos/` the same way; update it and the demo READMEs together, and record the demos again with `vhs demo.tape` when their output changes. Use `example.com` for any email address in fixtures.
+Specs live in `spec/`, with the core in `spec/frontrun/` and framework runs in `spec/integration/`.
+
+- Test the core directly, and test the adapters and command line by running real fixture projects from `spec/fixtures/` with RSpec, Minitest, and `frontrun` in subprocesses.
+- `spec/support/fixture_project.rb` copies a fixture into its own Git repository, and `spec/support/subprocess_coverage.rb` adds subprocess coverage to the report through `RUBYOPT`.
+- `spec/integration/demos_spec.rb` runs the steps of the demos in `demos/` the same way. Update it and the demo READMEs together, and record the demos again with `vhs demo.tape` when their output changes. Commit the tape first, because a dirty working tree records no coverage.
+- Use `example.com` for any email address in fixtures.
 
 ## Benchmarks
 

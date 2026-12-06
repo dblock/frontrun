@@ -30,7 +30,7 @@ Framework: rspec.
 Baseline: f50f3d3868cd from 2026-12-06T21:59:26Z with Ruby 4.0.9, 10 tests.
 History: 10 tests, 0 failed recently.
 Changes: 0 files changed, 0 tests cover changed lines, 0 test files changed.
-Likely: tests in tiers 1 to 4, or 1 to 3 when affected.
+Likely: tests that cover changed lines, are in changed test files, or failed recently.
 ```
 
 The examples still run in random order, because nothing has changed yet.
@@ -45,9 +45,9 @@ bundle exec frontrun list --only likely --explain
 ```
 
 ```text
-3  spec/shop/cart_spec.rb  covers a changed line
-3  spec/shop/receipt_spec.rb  covers a changed line
-3  spec/shop/discount_spec.rb  covers a changed line
+spec/shop/cart_spec.rb  covers a changed line
+spec/shop/receipt_spec.rb  covers a changed line
+spec/shop/discount_spec.rb  covers a changed line
 ```
 
 The changed line is in `lib/shop/discount.rb`, but examples in three files run it. Run only the likely examples:
@@ -107,10 +107,10 @@ bundle exec frontrun list --only likely --format tests --explain
 ```
 
 ```text
-1  spec/shop/discount_spec.rb[1:2]  covers a changed line and failed recently
-1  spec/shop/discount_spec.rb[1:3]  covers a changed line and failed recently
-1  spec/shop/receipt_spec.rb[1:2]  covers a changed line and failed recently
-1  spec/shop/cart_spec.rb[1:3]  covers a changed line and failed recently
+spec/shop/discount_spec.rb[1:2]  covers a changed line and failed recently
+spec/shop/discount_spec.rb[1:3]  covers a changed line and failed recently
+spec/shop/receipt_spec.rb[1:2]  covers a changed line and failed recently
+spec/shop/cart_spec.rb[1:3]  covers a changed line and failed recently
 ```
 
 Undo the change and run again. Nothing has changed now, but the examples that just failed still run first in their groups, and their groups run before `Shop::Tax`:
@@ -152,7 +152,7 @@ bundle exec frontrun list --only likely --explain
 ```
 
 ```text
-2  spec/shop/tax_spec.rb  is in a new or changed test file
+spec/shop/tax_spec.rb  is in a new or changed test file
 ```
 
 ## Reset
@@ -161,5 +161,3 @@ bundle exec frontrun list --only likely --explain
 git checkout -- .
 rm -rf tmp/frontrun
 ```
-
-The first number on each line of `--explain` is the tier. See [Usage](../../README.md#usage) for all five.

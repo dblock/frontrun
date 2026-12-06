@@ -22,6 +22,7 @@ RSpec's
 RuboCop
 RubyGems
 RUBYOPT
+ruleset
 SHA
 sharded
 sharding

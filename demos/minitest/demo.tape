@@ -22,7 +22,7 @@ Type "# A full passing run records which lines each test runs."
 Enter
 Type "bundle exec rake test A=-v 2>&1 | grep -E ' s = |^frontrun'"
 Enter
-Sleep 2s
+Sleep 1s
 
 Hide
 Type "clear"
@@ -44,7 +44,7 @@ Enter
 Sleep 4s
 Type "# Only the 4 tests that cover the changed line ran, and they failed."
 Enter
-Sleep 6s
+Sleep 1s
 
 Hide
 Type "clear"
@@ -59,7 +59,7 @@ Enter
 Sleep 4s
 Type "# Frontrun ran those 4 tests first, and they failed again."
 Enter
-Sleep 6s
+Sleep 1s
 
 Hide
 Type "clear"

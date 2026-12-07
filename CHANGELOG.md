@@ -4,6 +4,7 @@
 
 - [#15](https://github.com/dblock/frontrun/pull/15): Add a RubyGems version badge to the README - [@dblock](https://github.com/dblock).
 - [#16](https://github.com/dblock/frontrun/pull/16): Link the introductory blog post from the README - [@dblock](https://github.com/dblock).
+- [#17](https://github.com/dblock/frontrun/pull/17): Shorten the waits between screens in the demo recordings to 1s - [@dblock](https://github.com/dblock).
 - Your contribution here.
 
 ## 0.1.0 (2026/12/07)

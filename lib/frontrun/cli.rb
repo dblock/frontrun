@@ -83,7 +83,7 @@ module Frontrun
     def load_plan(config)
       store = Store.new(config.data_path)
       framework = config.detect_framework(store.baseline.is_a?(Hash) ? store.baseline['framework'] : nil)
-      raise Error, 'cannot tell the test framework; set framework in .frontrun.yml.' unless framework
+      raise Error, "cannot tell the test framework; set framework in #{config.file}." unless framework
 
       Plan.load(config, framework: framework)
     end

@@ -3,7 +3,7 @@
 require 'yaml'
 
 module Frontrun
-  # Settings from `.frontrun.yml`, the environment, and `Frontrun.configure`.
+  # Settings from `config/frontrun.yml`, the environment, and `Frontrun.configure`.
   class Configuration
     FRAMEWORKS = %w[rspec minitest].freeze
     KEYS = %w[dir record failed_runs ignore full_run framework test_files].freeze
@@ -11,21 +11,22 @@ module Frontrun
     FALSE_VALUES = %w[0 false no off].freeze
     DEFAULT_TEST_FILES = { 'rspec' => ['spec/**/*_spec.rb'], 'minitest' => ['test/**/*_test.rb'] }.freeze
     DEFAULT_IGNORE = ['**/*.md', 'docs/**/*'].freeze
-    DEFAULT_FULL_RUN = ['Gemfile', 'Gemfile.lock', '*.gemspec', '.frontrun.yml', '.rspec'].freeze
+    DEFAULT_FILE = 'config/frontrun.yml'
+    DEFAULT_FULL_RUN = ['Gemfile', 'Gemfile.lock', '*.gemspec', '.rspec'].freeze
     GLOB_FLAGS = File::FNM_PATHNAME | File::FNM_EXTGLOB | File::FNM_DOTMATCH
 
-    attr_reader :root, :dir, :enabled, :record, :failed_runs, :ignore, :full_run, :framework, :only
+    attr_reader :root, :file, :dir, :enabled, :record, :failed_runs, :ignore, :full_run, :framework, :only
     attr_accessor :parallel
 
-    # Loads `.frontrun.yml`, or the file `FRONTRUN_CONFIG` names, then the environment.
+    # Loads `config/frontrun.yml`, or the file `FRONTRUN_CONFIG` names, then the environment.
     def self.load(root: Dir.pwd, env: ENV)
-      config = new(root: root)
       named = present(env['FRONTRUN_CONFIG'])
-      path = File.expand_path(named || '.frontrun.yml', config.root)
+      config = new(root: root, file: named || DEFAULT_FILE)
+      path = File.expand_path(config.file, config.root)
       if File.exist?(path)
-        config.apply(YAML.safe_load_file(path) || {}, source: config.relative(path) || path)
+        config.apply(YAML.safe_load_file(path) || {}, source: config.file)
       elsif named
-        raise Error, "#{config.relative(path) || path} does not exist."
+        raise Error, "#{config.file} does not exist."
       end
       config.apply_env(env)
     end
@@ -34,8 +35,9 @@ module Frontrun
       value unless value.nil? || value.empty?
     end
 
-    def initialize(root: Dir.pwd)
+    def initialize(root: Dir.pwd, file: DEFAULT_FILE)
       @root = File.expand_path(root)
+      @file = relative(file) || File.expand_path(file, @root)
       @dir = 'tmp/frontrun'
       @enabled = true
       @record = true
@@ -48,7 +50,7 @@ module Frontrun
       @only = nil
     end
 
-    # Applies settings from a mapping such as `.frontrun.yml`.
+    # Applies settings from a mapping such as `config/frontrun.yml`.
     def apply(hash, source: 'the configuration')
       raise Error, "#{source} must be a mapping." unless hash.is_a?(Hash)
 
@@ -155,8 +157,9 @@ module Frontrun
       under_data?(path) || match?(ignore, path)
     end
 
+    # Whether a change to the path means every test, as for the configuration file itself.
     def full_run?(path)
-      match?(full_run, path)
+      path == file || match?(full_run, path)
     end
 
     def test_file?(path, framework = self.framework)

@@ -71,10 +71,10 @@ RSpec.describe 'Minitest integration' do
   end
 
   it "keeps Minitest's order on a configuration error" do
-    project.write('.frontrun.yml', "colour: blue\n")
+    project.write('config/frontrun.yml', "colour: blue\n")
     result = run
     expect(result).to be_success
-    expect(result.err).to include("frontrun: .frontrun.yml has an unknown key colour. Keeping Minitest's order.")
+    expect(result.err).to include("frontrun: config/frontrun.yml has an unknown key colour. Keeping Minitest's order.")
   end
 
   describe 'FRONTRUN_ONLY' do

@@ -2,11 +2,11 @@
 
 # Frontrun
 
-[![Gem Version](https://img.shields.io/gem/v/frontrun.svg)](https://rubygems.org/gems/frontrun) [![Test](https://github.com/dblock/frontrun/actions/workflows/test.yml/badge.svg)](https://github.com/dblock/frontrun/actions/workflows/test.yml) [![Lint](https://github.com/dblock/frontrun/actions/workflows/lint.yml/badge.svg)](https://github.com/dblock/frontrun/actions/workflows/lint.yml) [![Package](https://github.com/dblock/frontrun/actions/workflows/package.yml/badge.svg)](https://github.com/dblock/frontrun/actions/workflows/package.yml) [![Coverage Status](https://coveralls.io/repos/github/dblock/frontrun/badge.svg?branch=master)](https://coveralls.io/github/dblock/frontrun?branch=master)
+[![Gem Version](https://img.shields.io/gem/v/frontrun.svg)](https://rubygems.org/gems/frontrun) [![Test](https://github.com/dblock/frontrun-rb/actions/workflows/test.yml/badge.svg)](https://github.com/dblock/frontrun-rb/actions/workflows/test.yml) [![Lint](https://github.com/dblock/frontrun-rb/actions/workflows/lint.yml/badge.svg)](https://github.com/dblock/frontrun-rb/actions/workflows/lint.yml) [![Package](https://github.com/dblock/frontrun-rb/actions/workflows/package.yml/badge.svg)](https://github.com/dblock/frontrun-rb/actions/workflows/package.yml) [![Coverage Status](https://coveralls.io/repos/github/dblock/frontrun-rb/badge.svg?branch=master)](https://coveralls.io/github/dblock/frontrun-rb?branch=master)
 
 [Run the tests most likely to fail](https://code.dblock.org/2026/12/06/run-the-tests-most-likely-to-fail.html) first, based on the code you changed and the tests that failed last time.
 
-Frontrun drops into RSpec and Minitest. Add the gem, require it in your test helper, and keep running `rspec` or `rake test` as before. There is no separate step to build a coverage map, no command that picks the tests, and no service. Each normal run records what the next one needs.
+Frontrun drops into RSpec and Minitest. Add the gem, require it in your test helper, and keep running `rspec` or `rake test` as before. There is no separate step to build a coverage map, no command that picks the tests, and no service. Each normal run records what the next one needs. For JavaScript, use [frontrun-js](https://github.com/dblock/frontrun-js).
 
 ![A terminal running the RSpec demo: after a one-line change, Frontrun runs the four tests that cover it first, and they fail first.](demos/rspec/demo.gif)
 

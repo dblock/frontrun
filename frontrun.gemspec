@@ -8,7 +8,7 @@ Gem::Specification.new do |s|
   s.version     = Frontrun::VERSION
   s.authors     = ['Daniel Doubrovkine']
   s.email       = ['dblock@users.noreply.github.com']
-  s.homepage    = 'https://github.com/dblock/frontrun'
+  s.homepage    = 'https://github.com/dblock/frontrun-rb'
   s.summary     = 'Run the tests most likely to fail first.'
   s.description = 'Orders RSpec and Minitest tests so that those covering changed code and those that failed recently run first, and lists them for other test runners.'
   s.license     = 'MIT'
@@ -19,9 +19,9 @@ Gem::Specification.new do |s|
   s.bindir        = 'exe'
   s.executables   = ['frontrun']
   s.metadata = {
-    'bug_tracker_uri' => 'https://github.com/dblock/frontrun/issues',
-    'changelog_uri' => 'https://github.com/dblock/frontrun/blob/master/CHANGELOG.md',
+    'bug_tracker_uri' => 'https://github.com/dblock/frontrun-rb/issues',
+    'changelog_uri' => 'https://github.com/dblock/frontrun-rb/blob/master/CHANGELOG.md',
     'rubygems_mfa_required' => 'true',
-    'source_code_uri' => 'https://github.com/dblock/frontrun'
+    'source_code_uri' => 'https://github.com/dblock/frontrun-rb'
   }
 end

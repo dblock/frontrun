@@ -11,4 +11,5 @@
 - [#10](https://github.com/dblock/frontrun/pull/10): Add benchmarks with `benchmark-ips`, run with `rake bench` - [@dblock](https://github.com/dblock).
 - [#11](https://github.com/dblock/frontrun/pull/11): Record coverage faster in large projects by caching relative paths - [@dblock](https://github.com/dblock).
 - [#12](https://github.com/dblock/frontrun/pull/12): Make the README short and drop-in first, with a GitHub Actions page of strategies, move details into `docs/`, and explain selections without tier numbers - [@dblock](https://github.com/dblock).
+- [#13](https://github.com/dblock/frontrun/pull/13): Shrink the demo recordings with `rake demos`, and show the RSpec demo in the README - [@dblock](https://github.com/dblock).
 - Your contribution here.

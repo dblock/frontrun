@@ -8,6 +8,8 @@ Run the tests most likely to fail first, based on the code you changed and the t
 
 Frontrun drops into RSpec and Minitest. Add the gem, require it in your test helper, and keep running `rspec` or `rake test` as before. There is no separate step to build a coverage map, no command that picks the tests, and no service. Each normal run records what the next one needs.
 
+![A terminal running the RSpec demo: after a one-line change, Frontrun runs the four tests that cover it first, and they fail first.](demos/rspec/demo.gif)
+
 ## Installation
 
 Frontrun requires Ruby 3.3 or newer, Git, and either `rspec-core` 3.13 or Minitest 5 or 6.

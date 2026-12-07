@@ -40,7 +40,7 @@ Specs live in `spec/`, with the core in `spec/frontrun/` and framework runs in `
 
 - Test the core directly, and test the adapters and command line by running real fixture projects from `spec/fixtures/` with RSpec, Minitest, and `frontrun` in subprocesses.
 - `spec/support/fixture_project.rb` copies a fixture into its own Git repository, and `spec/support/subprocess_coverage.rb` adds subprocess coverage to the report through `RUBYOPT`.
-- `spec/integration/demos_spec.rb` runs the steps of the demos in `demos/` the same way. Update it and the demo READMEs together, and record the demos again with `vhs demo.tape` when their output changes. Commit the tape first, because a dirty working tree records no coverage.
+- `spec/integration/demos_spec.rb` runs the steps of the demos in `demos/` the same way. Update it and the demo READMEs together, and record the demos again with `vhs demo.tape` when their output changes. Commit the tape first, because a dirty working tree records no coverage. Then run `bundle exec rake demos` once to shrink the new recordings, which needs `ffmpeg` and `gifsicle`.
 - Use `example.com` for any email address in fixtures.
 
 ## Benchmarks

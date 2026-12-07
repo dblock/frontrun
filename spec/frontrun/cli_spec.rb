@@ -48,13 +48,14 @@ RSpec.describe Frontrun::CLI do
 
   it 'needs a framework' do
     expect(cli('status')).to eq(1)
-    expect(err.string).to eq("frontrun: cannot tell the test framework; set framework in .frontrun.yml.\n")
+    expect(err.string).to eq("frontrun: cannot tell the test framework; set framework in config/frontrun.yml.\n")
   end
 
   it 'reports configuration errors' do
-    File.write(File.join(root, '.frontrun.yml'), "colour: blue\n")
+    FileUtils.mkdir_p(File.join(root, 'config'))
+    File.write(File.join(root, 'config/frontrun.yml'), "colour: blue\n")
     expect(cli('list')).to eq(1)
-    expect(err.string).to eq("frontrun: .frontrun.yml has an unknown key colour.\n")
+    expect(err.string).to eq("frontrun: config/frontrun.yml has an unknown key colour.\n")
   end
 
   it 'lists test files without data' do

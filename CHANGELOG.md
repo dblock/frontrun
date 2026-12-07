@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 (Next)
+
+- Your contribution here.
+
 ## 0.1.0 (2026/12/07)
 
 - [#2](https://github.com/dblock/frontrun/pull/2): Order RSpec and Minitest runs by changed lines and recent failures, and list likely tests with `frontrun list` - [@dblock](https://github.com/dblock).

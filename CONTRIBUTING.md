@@ -66,7 +66,7 @@ To compare a change, run the same profile on the base branch and on the change, 
 - Keep one coherent commit per PR. Amend it and push with `git push --force-with-lease=refs/heads/<branch>:<sha>` after fetching.
 - Only rebase merges are allowed. `master` blocks force pushes and deletion, and requires PRs.
 - Update affected documentation.
-- Add user-visible changes to the Next section of `CHANGELOG.md`, oldest first, as `- [#123](https://github.com/dblock/frontrun/pull/123): Description - [@author](https://github.com/author).`, above `- Your contribution here.`, which stays last.
+- Add user-visible changes to the Next section of `CHANGELOG.md`, oldest first, as `- [#123](https://github.com/dblock/frontrun-rb/pull/123): Description - [@author](https://github.com/author).`, above `- Your contribution here.`, which stays last.
 - After a PR merges, confirm it on GitHub, then delete the local branch and any clean worktree.
 
 See [RELEASING.md](RELEASING.md) for releases.

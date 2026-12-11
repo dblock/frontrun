@@ -12,7 +12,15 @@ Frontrun drops into RSpec and Minitest. Add the gem, require it in your test hel
 
 ## Installation
 
-Frontrun requires Ruby 3.3 or newer, Git, and either `rspec-core` 3.13 or Minitest 5 or 6.
+Paste this into your coding agent:
+
+```text
+Install Frontrun in this project: read https://raw.githubusercontent.com/dblock/frontrun-rb/master/docs/agents.md and follow it.
+```
+
+To install manually:
+
+You need Ruby 3.3 or newer, Git, and either `rspec-core` 3.13 or Minitest 5 or 6.
 
 ```sh
 bundle add frontrun --group test
@@ -82,6 +90,7 @@ Frontrun needs no configuration. To change where it keeps data, which changes it
 
 ## Documentation
 
+- [Installing With an Agent](docs/agents.md)
 - [How It Works](docs/how-it-works.md)
 - [Selecting Tests](docs/selecting-tests.md)
 - [Configuration](docs/configuration.md)

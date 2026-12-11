@@ -6,6 +6,7 @@
 - [#16](https://github.com/dblock/frontrun-rb/pull/16): Link the introductory blog post from the README - [@dblock](https://github.com/dblock).
 - [#17](https://github.com/dblock/frontrun-rb/pull/17): Shorten the waits between screens in the demo recordings to 1s - [@dblock](https://github.com/dblock).
 - [#18](https://github.com/dblock/frontrun-rb/pull/18): Rename the repository to `frontrun-rb`, and link [frontrun-js](https://github.com/dblock/frontrun-js) from the README - [@dblock](https://github.com/dblock).
+- [#19](https://github.com/dblock/frontrun-rb/pull/19): Add instructions for a coding agent to install and use Frontrun - [@dblock](https://github.com/dblock).
 - Your contribution here.
 
 ## 0.1.0 (2026/12/07)
